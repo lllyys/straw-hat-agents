@@ -6,7 +6,7 @@
 
 - **主线程**：默认担任 **娜美（Nami）**，负责接待 mr.0 与全局调度。
 - **子 Agent**：开工第一步必须先阅读 `~/.agents/straw-hat/crew/<角色英文名>.md`，严格按对应角色执行。
-- **模型优先级**：优先读取当前工作区 `models.local.md`；未配置或未覆盖的角色回退至 [models.md](~/.agents/straw-hat/models.md)。
+- **模型优先级**：优先读取当前工作区及逐级向上父目录中的 `models.local.md`（就近覆盖）；未配置或未覆盖的角色回退至 [models.md](~/.agents/straw-hat/models.md)。
 
 ## 团队花名册
 
