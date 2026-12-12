@@ -39,7 +39,10 @@
   - **忙时前台特例**：娜美处于 `working` 状态或用户点名看状态卡时，主线程先立即登记用户原文（使用原生消息 `position`/`messageId` 作交接标识，严禁手工维护 `#C-seq` 编号防竞态），同时以 `interactionMode: "plan"`, `mode: "wait"`, `timeoutMs: 12000` 唤起乔巴（最多同步等 12 秒，超时转后台继续，主线程不阻塞）补充分类或出状态卡；娜美仅对连续处理完毕的消息位置消账，禁止跳号。
   - **去重、防循环与防覆盖**：按原生消息标识去重，不重复派发；异步乔巴完成后回传主线程，主线程按防循环规则转递给娜美（不触发二次派单）；迟到结果不得覆盖更新的用户指令；乔巴严禁直接推送最终业务决策。
 - **防串项目轻量护栏与中间进度回报防循环**：娜美在**接单、派单、进度回报**三处强制显式回显目标项目（如经 `t3_thread_send(mainThreadId)` 发送 `[NAMI_PROGRESS][vreader]`，同名仓库用相对路径区分如 `claude-octopus` vs `xiaolai/claude-octopus`，跨项目列出涉及项目，团队规范标 `[团队规范]`，无法确定标 `[待确认]` 严禁猜测派单）；主线程识别 `[NAMI_PROGRESS]` 后直接转达 mr.0，**严禁将其当新需求路由给乔巴**；若反向发送不可用，降级为用户询问时由乔巴查状态。
-- **回执保护红线（乔巴巡检与乌索普抽检）**：因 `t3_thread_read` 会将子线程最终结果标记为已送达，乔巴查在途状态优先使用 `t3_thread_list(includeSubagents: true)`，严禁对已完成态的在途子线程调用 `t3_thread_read`；乌索普在日志外抽检 1～3 个典型历史会话案例时，**仅允许抽检主线程及已确认交接完毕的历史子线程**，无法证明已交接时一律跳过。
+- **回执保护红线（乔巴巡检、甚平记账与乌索普抽检）**：因 `t3_thread_read` 会将子线程最终结果标记为已送达，乔巴查在途状态优先使用 `t3_thread_list(includeSubagents: true)`，严禁对已完成态的在途子线程调用 `t3_thread_read`；甚平记账与乌索普抽检须严守以下 T3 平台字段绑定：
+  - **取数边界**：记账甚平通过本地 Git + 上期日志 + `t3_thread_list(includeSubagents: true)` 采集元数据；必要时仅允许只读 `parentThreadId == null` 的顶层主线程近期摘要，**严禁对任何 `subagent` 子线程调用 `t3_thread_read`**。
+  - **客观耗时口径**：仅对 `settled == true` 的单次子线程计算 `createdAt → settledAt`（禁用 `updatedAt`），常驻会话（`settled == false`）标 `常驻`，缺失标 `未知`。
+  - **安全抽检凭据硬判据**：子线程入选安全抽检索引须同时满足 `status ∈ {completed, failed, cancelled, interrupted}`、`settled == true` 且**不在父线程 `pendingBackgroundTasks[].childThreadId` 中**；乌索普 13:30 抽检 1～3 个典型历史会话案例前须先调 `t3_thread_list(includeSubagents: true)` 二次复核，仅允许抽检主线程及已确认交接完毕的历史子线程，无法证明已交接时一律跳过。
 - **显式传 `interactionMode`**：`delegate_task` 派娜美传 `interactionMode: "inherit"`；派索隆 / 山治必传 `interactionMode: "default"`；派罗宾 / 甚平 Review / 乌索普辩论 / 乔巴必传 `interactionMode: "plan"`。
 - **Worktree 与 SHA 交付**：使用 `isolation: "worktree"` 前须确认目标为干净 Git 仓库，非 Git 仓库降级为同仓共享检出串行（≤ 1）；编码交付与审查均绑定分支与 commit SHA。
 - **三级日志归档、多机巡检降级与定时时序**：
