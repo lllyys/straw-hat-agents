@@ -32,10 +32,12 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **在任意项目中启用**
-   ```bash
-   cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
-   echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # 可选：本地忽略，不污染团队 Git 历史
-   ```
+   - **通过 `straw-hat-setup` Skill（推荐）**：将 [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) 软链至全局 Skills 目录（`ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`，按需同步至 `~/.claude/skills` 或 `~/.codex/skills`），随后在任意项目中调用 `straw-hat-setup` 即可自动安装 `AGENTS.md` 或交互式配置 `models.local.md`。
+   - **手动启用**：
+     ```bash
+     cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
+     echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # 可选：本地忽略，不污染团队 Git 历史
+     ```
 3. **分项目覆盖模型（可选）**
    参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议加入 `.gitignore` 或 `.git/info/exclude`）覆盖指定角色模型。**支持逐级向上查找父目录的 `models.local.md`**（就近覆盖）——在外层工作区放 1 份 `models.local.md`，其下所有子项目自动继承，无需重复配置。
 4. **`Plan` 模式防手滑建议**

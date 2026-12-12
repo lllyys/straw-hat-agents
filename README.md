@@ -32,10 +32,12 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **Enable in Any Project**
-   ```bash
-   cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
-   echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # Optional: local ignore without polluting team Git history
-   ```
+   - **Via `straw-hat-setup` Skill (Recommended)**: Symlink [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) to your global skills folder (`ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`, or `~/.claude/skills` / `~/.codex/skills`), then invoke `straw-hat-setup` in any project to auto-install `AGENTS.md` or interactively configure `models.local.md`.
+   - **Manual**:
+     ```bash
+     cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
+     echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # Optional: local ignore without polluting team Git history
+     ```
 3. **Optional Per-Project Model Override**
    Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add to `.gitignore` or `.git/info/exclude`) to override specific roles. **Parent-directory lookup is supported** (nearest wins)—place one `models.local.md` in an outer workspace directory and all child projects inherit it automatically without duplicate setup.
 4. **`Plan` Mode Guardrail (Recommended)**
