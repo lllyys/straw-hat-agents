@@ -7,7 +7,7 @@
 | **娜美（Nami）** | 主对话调度 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 主 Thread，在界面手动选择 |
 | **索隆（Zoro）** | 攻坚编码 | `antigravity` | `gemini-4-neon` | `thought_level: "medium"` | 主力编码 |
 | **山治（Sanji）** | 并行/稳健编码 | `antigravity` | `gemini-4-carbon` | `thought_level: "medium"` | 并行开发、重构、测试 |
-| **罗宾（Robin）** | 深度架构规划 | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | 只读规划 |
+| **罗宾（Robin）** | 深度架构规划 | `antigravity` | `gemini-4-carbon` | `thought_level: "high"` | 只读规划 |
 | **甚平（Jinbe）** | Code Review | `claudeAgent` | `claude-opus-5-5` | — | **强制跨厂商**，抓同源盲区 |
 | **甚平（Jinbe）** | 每日航海日志 | `antigravity` | `gemini-4-hydrogen` | `thought_level: "low"` | 定时记账，省额度 |
 | **乌索普（Usopp）** | 效能审计 | `codex` | `gpt-6.3-astra` | `reasoningEffort: "medium"` | **强制跨厂商**，独立提反对意见 |
