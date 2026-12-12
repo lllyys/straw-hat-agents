@@ -4,54 +4,41 @@
   <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-> Minimal, Markdown-driven multi-agent team configs for **T3 Code**, featuring decoupled role definitions and cross-model routing (Gemini / Claude / Codex).
-
----
+> Minimal, Markdown-driven multi-agent team configs for **T3 Code**, featuring platform-agnostic role personas, decoupled model routing, and cross-model reviews.
 
 ## 🧭 Philosophy
 
-- **Single Entry Point**: You only talk to **Nami** in the main thread, protecting your cognitive bandwidth.
-- **Max 2 Parallel Workers**: Only **Zoro** and **Sanji** write code in parallel, each in an isolated Git worktree with non-overlapping file ownership.
-- **Cross-Model Review**: Execution defaults to high-quota Gemini models, while **Jinbe** (Claude) handles Code Review and **Usopp** (Codex) handles meta-audits to eliminate single-model blind spots.
-- **Decoupled Config**: Role files stay model-agnostic; global defaults live in `models.md`, and any workspace can override specific roles via `models.local.md`.
-
----
+- **Single Entry Point**: Talk only to **Nami** in the main thread; workers deliver exclusively back to Nami (except **Usopp**, who reports efficiency audits directly to you).
+- **Max 2 Parallel Workers**: Only **Zoro** and **Sanji** code in parallel—each in an isolated Git worktree with strictly disjoint file ownership.
+- **Cross-Model Review & Audit**: Pair high-throughput coding models with cross-vendor **Jinbe** (Code Review) and **Usopp** (Efficiency Audit) to eliminate single-model blind spots.
+- **Zero Duplication & Decoupled Models**: `crew/*.md` stay 100% platform/model/Git-command agnostic. Global defaults live in [`models.md`](models.md), overridable per workspace via `models.local.md`.
 
 ## 👥 Crew Roster
 
-| Member | File | Role | Scheduling Mode |
+| Member | File | Role | T3 Code Mode |
 | :--- | :--- | :--- | :--- |
-| **Nami** | `crew/nami.md` | Navigator & Coordinator (Main entry, task breakdown & dispatch) | Main Thread |
-| **Zoro** | `crew/zoro.md` | Swordsman (Fast implementation & heavy lifting) | `implementation`, `worktree` |
-| **Sanji** | `crew/sanji.md` | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree` |
-| **Robin** | `crew/robin.md` | Archaeologist (Deep architecture & planning, read-only) | `design`, `plan` |
-| **Jinbe** | `crew/jinbe.md` | Helmsman (Cross-model Code Review & daily ledger) | `review` (`plan`) + `schedule_task` |
-| **Usopp** | `crew/usopp.md` | Sniper (Cross-model meta-audit & dissenting opinions) | `schedule_task` |
-| **Chopper** | `crew/chopper.md` | Doctor (On-demand context compression & status cards) | `research`, `plan` |
-
----
+| **Nami** | [`crew/nami.md`](crew/nami.md) | Navigator & Coordinator (Sole main entry, dispatch & synthesis) | Main Thread (`Plan` recommended) |
+| **Zoro** | [`crew/zoro.md`](crew/zoro.md) | Swordsman (Core implementation & heavy lifting) | `implementation`, `worktree`, `default` |
+| **Sanji** | [`crew/sanji.md`](crew/sanji.md) | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree`, `default` |
+| **Robin** | [`crew/robin.md`](crew/robin.md) | Archaeologist (Read-only architecture & parallel breakdown) | `design`, `plan` |
+| **Jinbe** | [`crew/jinbe.md`](crew/jinbe.md) | Helmsman (Read-only Code Review & nightly ledger in `~/.agents/straw-hat/ledger/`) | `review` (`plan`) + `schedule_task` |
+| **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper (Read-only collaboration & communication efficiency audit, direct to user) | `schedule_task` |
+| **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor (On-demand status cards & temporary message triage while Nami is busy) | `research`, `plan` |
 
 ## 🚀 Quick Start
 
-### 1. Clone to Global Directory
-```bash
-git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
-```
-
-### 2. Enable in Any Project
-Copy `AGENTS.template.md` to your target Git repository root and rename it to `AGENTS.md`:
-```bash
-cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
-```
-
-### 3. Per-Project Model Override (Optional)
-Create a `models.local.md` (add to `.gitignore`) in any project where you want to override the global defaults in `~/.agents/straw-hat/models.md`:
-```markdown
-# Local Model Overrides
-- Jinbe (Code Review): `codex` / `gpt-6.2-sol` (`reasoningEffort: "medium"`)
-```
-
----
+1. **Clone to Global Directory**
+   ```bash
+   git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
+   ```
+2. **Enable in Any Project**
+   ```bash
+   cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
+   ```
+3. **Optional Per-Project Model Override**
+   Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add to `.gitignore`) to override specific roles.
+4. **`Plan` Mode Guardrail (Recommended)**
+   Keep the main T3 Code thread in read-only **`Plan`** mode so **Nami** never edits business files by accident. When dispatching via `delegate_task`, Nami explicitly passes `interactionMode: "default"` for **Zoro / Sanji** and `interactionMode: "plan"` for read-only crew members.
 
 ## 📄 License
 
