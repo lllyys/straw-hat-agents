@@ -21,13 +21,13 @@
 
 | Member | File | Role | Scheduling Mode |
 | :--- | :--- | :--- | :--- |
-| **Nami** | `nami.md` | Navigator & Coordinator (Main entry, task breakdown & dispatch) | Main Thread |
-| **Zoro** | `zoro.md` | Swordsman (Fast implementation & heavy lifting) | `implementation`, `worktree` |
-| **Sanji** | `sanji.md` | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree` |
-| **Robin** | `robin.md` | Archaeologist (Deep architecture & planning, read-only) | `design`, `plan` |
-| **Jinbe** | `jinbe.md` | Helmsman (Cross-model Code Review & daily ledger) | `review` (`plan`) + `schedule_task` |
-| **Usopp** | `usopp.md` | Sniper (Cross-model meta-audit & dissenting opinions) | `schedule_task` |
-| **Chopper** | `chopper.md` | Doctor (On-demand context compression & status cards) | `research`, `plan` |
+| **Nami** | `crew/nami.md` | Navigator & Coordinator (Main entry, task breakdown & dispatch) | Main Thread |
+| **Zoro** | `crew/zoro.md` | Swordsman (Fast implementation & heavy lifting) | `implementation`, `worktree` |
+| **Sanji** | `crew/sanji.md` | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree` |
+| **Robin** | `crew/robin.md` | Archaeologist (Deep architecture & planning, read-only) | `design`, `plan` |
+| **Jinbe** | `crew/jinbe.md` | Helmsman (Cross-model Code Review & daily ledger) | `review` (`plan`) + `schedule_task` |
+| **Usopp** | `crew/usopp.md` | Sniper (Cross-model meta-audit & dissenting opinions) | `schedule_task` |
+| **Chopper** | `crew/chopper.md` | Doctor (On-demand context compression & status cards) | `research`, `plan` |
 
 ---
 

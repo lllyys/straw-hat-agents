@@ -21,13 +21,13 @@
 
 | 成员 | 文件 | 职责定位 | T3 Code 调度模式 |
 | :--- | :--- | :--- | :--- |
-| **娜美（Nami）** | `nami.md` | 航海士 / 主控调度（唯一主对话入口，拆任务、派活、汇总） | 主 Thread |
-| **索隆（Zoro）** | `zoro.md` | 剑士（攻坚与快速实现） | `implementation`, `worktree` |
-| **山治（Sanji）** | `sanji.md` | 厨师（并行开发、重构、测试与稳健落地） | `implementation`, `worktree` |
-| **罗宾（Robin）** | `robin.md` | 考古学家（深度思考与架构规划，只读） | `design`, `plan` |
-| **甚平（Jinbe）** | `jinbe.md` | 舵手（跨厂商 Code Review + 每日航海日志） | `review` (`plan`) + `schedule_task` |
-| **乌索普（Usopp）** | `usopp.md` | 狙击手（跨厂商效能审计与反对意见，直报用户） | `schedule_task` |
-| **乔巴（Chopper）** | `chopper.md` | 船医（按需压缩长对话、输出状态卡） | `research`, `plan` |
+| **娜美（Nami）** | `crew/nami.md` | 航海士 / 主控调度（唯一主对话入口，拆任务、派活、汇总） | 主 Thread |
+| **索隆（Zoro）** | `crew/zoro.md` | 剑士（攻坚与快速实现） | `implementation`, `worktree` |
+| **山治（Sanji）** | `crew/sanji.md` | 厨师（并行开发、重构、测试与稳健落地） | `implementation`, `worktree` |
+| **罗宾（Robin）** | `crew/robin.md` | 考古学家（深度思考与架构规划，只读） | `design`, `plan` |
+| **甚平（Jinbe）** | `crew/jinbe.md` | 舵手（跨厂商 Code Review + 每日航海日志） | `review` (`plan`) + `schedule_task` |
+| **乌索普（Usopp）** | `crew/usopp.md` | 狙击手（跨厂商效能审计与反对意见，直报用户） | `schedule_task` |
+| **乔巴（Chopper）** | `crew/chopper.md` | 船医（按需压缩长对话、输出状态卡） | `research`, `plan` |
 
 ---
 
