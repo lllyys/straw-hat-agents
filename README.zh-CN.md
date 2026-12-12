@@ -9,7 +9,7 @@
 ## 🧭 设计理念
 
 - **三层拓扑与单一调度口（Max Depth = 2）**：**主线程（Depth 0）** 仅作极轻中继底座（Router），不绑定业务人格，负责路由、原样转达、交接登记与紧急控制；所有业务统一由 **Depth 1** 单例总调度 **娜美（Nami）** 承接与编排（娜美忙碌或查看进展时，由只读前台 **乔巴（Chopper）** 协助临时接单分类或出状态卡）；所有业务船员均为 **Depth 2**（最底层），严禁继续向下派发子任务。除 **乌索普** 的**效能审计**直报用户外，其余成员及乌索普的方案辩论均统一向娜美交付。
-- **并发预算与多实例编组**：同一娜美调度范围内在途下级船员子任务合计 **≤ 4**，其中编码实例（**索隆 / 山治**自由多实例编组）合计 **≤ 3**、**同仓编码合计 ≤ 2**（其中共享检出 **≤ 1**，禁止与独立 Git Worktree 叠加出 3 个；非 Git 仓库自动降级为串行），只读任务使用剩余名额；编码前预先划定互斥文件范围（共享契约/锁文件/关联迁移须串行）；跨独立项目/主题允许并行只读，同耦合域按「规划确认 → 编码提交 → 审查」推进。
+- **弹性并发管理与物理防冲突底线**：取消总在途任务数与编码实例数的硬性数量上限（由娜美按耦合域、文件边界与资源对 **索隆 / 山治** 自由多实例编组），**乔巴**不计入任何并发名额；严格保留物理防冲突底线——编码前须划定严格互斥文件范围（共享契约/依赖锁文件/关联迁移须串行），非隔离同仓共享检出仍须串行（≤ 1），只读任务自由并行，同耦合域按「规划确认 → 编码提交 → 审查」推进。
 - **Cross-Model 交叉验证与集成审查**：读写两端均视单一 Provider 输出为不可靠——每份独立代码交付（绑定分支与 commit SHA）须经 **甚平** 跨厂商只读审查（打回原执行者 **≤ 2 轮**，超出升级用户或罗宾）；同仓多分支并行交付合入前，须由指定编码实例建临时集成分支跑通联合测试并经甚平做最终集成只读审查；无论单分支审查还是集成审查，过审后若再有新提交，原审查结论均自动失效须重新送审，最终合并由用户拍板。**罗宾**的重大规划与深度调研拍板前须经 **乌索普** 跨厂商方案辩论（Verify / Debate），配合乌索普跨厂商效能审计，消除同源盲区。
 - **规则不重复、模型可解耦**：`crew/*.md` 保持 100% 平台/模型/Git 命令无关；全局默认见 [`models.md`](models.md)，项目级局部覆盖用 `models.local.md`。
 
@@ -23,9 +23,9 @@
 | **索隆（Zoro）** | [`crew/zoro.md`](crew/zoro.md) | 剑士 / 攻坚与快速实现（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
 | **山治（Sanji）** | [`crew/sanji.md`](crew/sanji.md) | 厨师 / 并行开发、重构、测试与边界打磨（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
 | **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家 / 只读深度架构规划与可并行拆解（Depth 2） | `delegate_task` (`design`, `plan`) |
-| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（归档至当前项目根目录 `.agents/straw-hat/ledger/YYYY-MM-DD.md`） | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task` |
-| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`；方案辩论: `delegate_task` (`review`, `plan`) |
-| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 按需多项目状态卡 + 娜美忙时临时接单分类（只读前台） | `delegate_task` (`research`, `plan`, `mode: "wait"`, `timeoutMs: 12000`) |
+| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（三级归档：单仓/工作区 `.agents/straw-hat/ledger/` 或全局 `~/.agents/straw-hat/ledger/`） | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task`（每日 13:00） |
+| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`（每日 13:30）；方案辩论: `delegate_task` (`review`, `plan`) |
+| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 按需异步状态整理 + 娜美忙时临时接单（只读前台，不占并发名额） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时/状态卡特例: `mode: "wait"`, `timeoutMs: 12000` |
 
 ## 🚀 快速上手
 
