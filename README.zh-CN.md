@@ -31,12 +31,13 @@
    ```bash
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
-2. **在目标项目中启用**
+2. **在任意项目中启用**
    ```bash
    cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
+   echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # 可选：本地忽略，不污染团队 Git 历史
    ```
 3. **分项目覆盖模型（可选）**
-   参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议加入 `.gitignore`）覆盖指定角色模型。
+   参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议加入 `.gitignore` 或 `.git/info/exclude`）覆盖指定角色模型。**支持逐级向上查找父目录的 `models.local.md`**（就近覆盖）——在外层工作区放 1 份 `models.local.md`，其下所有子项目自动继承，无需重复配置。
 4. **`Plan` 模式防手滑建议**
    日常将 T3 Code 主线程常驻在 **`Plan`** 只读模式，作为娜美“只调度不动手”的天然护栏；娜美调用 `delegate_task` 派 **索隆 / 山治** 时显式传 `interactionMode: "default"`，派只读成员时显式传 `interactionMode: "plan"`。
 

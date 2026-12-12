@@ -34,9 +34,10 @@
 2. **Enable in Any Project**
    ```bash
    cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
+   echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # Optional: local ignore without polluting team Git history
    ```
 3. **Optional Per-Project Model Override**
-   Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add to `.gitignore`) to override specific roles.
+   Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add to `.gitignore` or `.git/info/exclude`) to override specific roles. **Parent-directory lookup is supported** (nearest wins)—place one `models.local.md` in an outer workspace directory and all child projects inherit it automatically without duplicate setup.
 4. **`Plan` Mode Guardrail (Recommended)**
    Keep the main T3 Code thread in read-only **`Plan`** mode so **Nami** never edits business files by accident. When dispatching via `delegate_task`, Nami explicitly passes `interactionMode: "default"` for **Zoro / Sanji** and `interactionMode: "plan"` for read-only crew members.
 
