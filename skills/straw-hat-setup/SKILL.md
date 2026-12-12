@@ -38,13 +38,13 @@ description: "一键为当前项目安装草帽一伙（Straw Hat Crew）AI 团�
        3. **跳过（Skip）**：不改动现有 `AGENTS.md`——**若用户选择“跳过”，直接结束本次流程，绝不修改 `info/exclude`**。
 
 3. **写入 Git 本地忽略（仅根目录匹配，不污染团队仓库）**
-   当且仅当步骤 2 实际写入或更新了 `AGENTS.md` 且当前项目在 Git 仓库内时，使用 `git rev-parse --path-format=absolute --git-common-dir` 获取绝对共享 Git 目录（兼容子目录与 Git Worktree），向 `info/exclude` 去重追加带前导 `/` 的 **`/AGENTS.md`** 和 **`/models.local.md`**（仅匹配仓库根目录，不误伤子目录同名文件）：
+   当且仅当步骤 2 实际写入或更新了 `AGENTS.md` 且当前项目在 Git 仓库内时，使用 `git rev-parse --path-format=absolute --git-common-dir` 获取绝对共享 Git 目录（兼容子目录与 Git Worktree），向 `info/exclude` 去重追加带前导 `/` 的 **`/AGENTS.md`**、**`/models.local.md`** 和 **`/.agents/straw-hat/ledger/`**（仅匹配仓库根目录，不误伤子目录同名文件）：
    ```bash
    COMMON_DIR="$(git -C "$PROJECT_ROOT" rev-parse --path-format=absolute --git-common-dir)"
    mkdir -p "$COMMON_DIR/info"
    EXCLUDE_FILE="$COMMON_DIR/info/exclude"
    touch "$EXCLUDE_FILE"
-   for entry in "/AGENTS.md" "/models.local.md"; do
+   for entry in "/AGENTS.md" "/models.local.md" "/.agents/straw-hat/ledger/"; do
      grep -qxF "$entry" "$EXCLUDE_FILE" || echo "$entry" >> "$EXCLUDE_FILE"
    done
    ```
@@ -89,4 +89,4 @@ description: "一键为当前项目安装草帽一伙（Straw Hat Crew）AI 团�
      | :--- | :--- | :--- | :--- | :--- |
      | **甚平（Jinbe）** | Code Review | `codex` | `gpt-6.3-astra` | `reasoningEffort: "medium"` |
      ```
-   - 若当前项目在 Git 仓库内，同步执行分支一第 3 步的 `info/exclude` 去重检查，确保 `/AGENTS.md` 与 `/models.local.md` 均已被本地忽略。
+   - 若当前项目在 Git 仓库内，同步执行分支一第 3 步的 `info/exclude` 去重检查，确保 `/AGENTS.md`、`/models.local.md` 与 `/.agents/straw-hat/ledger/` 均已被本地忽略。

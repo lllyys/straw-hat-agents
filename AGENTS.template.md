@@ -33,4 +33,4 @@
 - **防手滑护栏**：主线程可常驻 `Plan` 只读模式；若需维护白名单文件或执行 mr.0 口令豁免，先提示切回 `Default` 模式，写完恢复。
 - **显式传 `interactionMode`**：`delegate_task` 派索隆 / 山治必传 `interactionMode: "default"`；派罗宾 / 甚平 Review / 乌索普辩论 / 乔巴必传 `interactionMode: "plan"`。
 - **Worktree 前置条件**：使用 `isolation: "worktree"` 前须确认目标为干净 Git 仓库；非 Git 仓库降级为串行执行。
-- **日志归档**：甚平每日日志统一归档至 `~/.agents/straw-hat/ledger/YYYY-MM-DD.md`（定时任务用 `default` 模式，仅写该日志）。
+- **日志归档**：甚平每日日志统一归档至当前项目根目录下的 `.agents/straw-hat/ledger/YYYY-MM-DD.md`（定时任务用 `default` 模式，仅写该日志）。
