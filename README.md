@@ -32,14 +32,15 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **Enable in Any Project**
-   - **Via `straw-hat-setup` Skill (Recommended)**: Symlink [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) to your global skills folder (`ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`, or `~/.claude/skills` / `~/.codex/skills`), then invoke `straw-hat-setup` in any project to auto-install `AGENTS.md` or interactively configure `models.local.md`.
+   - **Via `straw-hat-setup` Skill (Recommended)**: Symlink [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) to your global skills folder (`mkdir -p ~/.agents/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`; for Antigravity also run `mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`, or symlink to `~/.claude/skills` / `~/.codex/skills`), then invoke `straw-hat-setup` in any project to auto-install `AGENTS.md` or view/configure `models.local.md`.
    - **Manual**:
      ```bash
      cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
-     echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # Optional: local ignore without polluting team Git history
+     # Optional: root-only local ignore without polluting team Git history (worktree-safe via --git-common-dir)
+     echo "/AGENTS.md" >> "$(git -C /path/to/your-project rev-parse --path-format=absolute --git-common-dir)/info/exclude"
      ```
 3. **Optional Per-Project Model Override**
-   Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add to `.gitignore` or `.git/info/exclude`) to override specific roles. **Parent-directory lookup is supported** (nearest wins)—place one `models.local.md` in an outer workspace directory and all child projects inherit it automatically without duplicate setup.
+   Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add `/models.local.md` to `.gitignore` or `info/exclude`) to override specific `(Role, Scenario)` entries. **Parent-directory lookup is supported** (nearest wins)—place one `models.local.md` in an outer workspace directory and all child projects inherit it automatically without duplicate setup.
 4. **`Plan` Mode Guardrail (Recommended)**
    Keep the main T3 Code thread in read-only **`Plan`** mode so **Nami** never edits business files by accident. When dispatching via `delegate_task`, Nami explicitly passes `interactionMode: "default"` for **Zoro / Sanji** and `interactionMode: "plan"` for read-only crew members.
 

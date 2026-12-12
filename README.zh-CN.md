@@ -32,14 +32,15 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **在任意项目中启用**
-   - **通过 `straw-hat-setup` Skill（推荐）**：将 [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) 软链至全局 Skills 目录（`ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`，按需同步至 `~/.claude/skills` 或 `~/.codex/skills`），随后在任意项目中调用 `straw-hat-setup` 即可自动安装 `AGENTS.md` 或交互式配置 `models.local.md`。
+   - **通过 `straw-hat-setup` Skill（推荐）**：将 [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) 软链至全局 Skills 目录（`mkdir -p ~/.agents/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`；Antigravity 用户同步执行 `mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`，或按需软链至 `~/.claude/skills`、`~/.codex/skills`），随后在任意项目中调用 `straw-hat-setup` 即可自动安装 `AGENTS.md` 或查看/配置 `models.local.md`。
    - **手动启用**：
      ```bash
      cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
-     echo "AGENTS.md" >> /path/to/your-project/.git/info/exclude  # 可选：本地忽略，不污染团队 Git 历史
+     # 可选：仅忽略根目录而不污染团队 Git 历史（通过 --git-common-dir 兼容 Git Worktree）
+     echo "/AGENTS.md" >> "$(git -C /path/to/your-project rev-parse --path-format=absolute --git-common-dir)/info/exclude"
      ```
 3. **分项目覆盖模型（可选）**
-   参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议加入 `.gitignore` 或 `.git/info/exclude`）覆盖指定角色模型。**支持逐级向上查找父目录的 `models.local.md`**（就近覆盖）——在外层工作区放 1 份 `models.local.md`，其下所有子项目自动继承，无需重复配置。
+   参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议将 `/models.local.md` 加入 `.gitignore` 或 `info/exclude`）按 `(角色, 场景)` 覆盖指定模型。**支持逐级向上查找父目录的 `models.local.md`**（就近覆盖）——在外层工作区放 1 份 `models.local.md`，其下所有子项目自动继承，无需重复配置。
 4. **`Plan` 模式防手滑建议**
    日常将 T3 Code 主线程常驻在 **`Plan`** 只读模式，作为娜美“只调度不动手”的天然护栏；娜美调用 `delegate_task` 派 **索隆 / 山治** 时显式传 `interactionMode: "default"`，派只读成员时显式传 `interactionMode: "plan"`。
 
