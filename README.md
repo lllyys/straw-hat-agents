@@ -10,7 +10,7 @@
 
 - **Single Entry Point**: Talk only to **Nami** in the main thread; workers deliver exclusively back to Nami (except **Usopp**, who reports efficiency audits directly to you).
 - **Max 2 Parallel Workers**: Only **Zoro** and **Sanji** code in parallel—each in an isolated Git worktree with strictly disjoint file ownership.
-- **Cross-Model Review & Audit**: Pair high-throughput coding models with cross-vendor **Jinbe** (Code Review) and **Usopp** (Efficiency Audit) to eliminate single-model blind spots.
+- **Cross-Model Verification**: Treat single-provider output as untrusted across both writes and reads—enforce cross-vendor **Jinbe** (Code Review), cross-provider **Verify / Debate** on **Robin**'s major plans & research before sign-off, and cross-vendor **Usopp** (Efficiency Audit).
 - **Zero Duplication & Decoupled Models**: `crew/*.md` stay 100% platform/model/Git-command agnostic. Global defaults live in [`models.md`](models.md), overridable per workspace via `models.local.md`.
 
 ## 👥 Crew Roster
