@@ -25,7 +25,7 @@
 | **Robin** | [`crew/robin.md`](crew/robin.md) | Archaeologist / Read-only architecture & parallel breakdown (Depth 2) | `delegate_task` (`design`, `plan`) |
 | **Jinbe** | [`crew/jinbe.md`](crew/jinbe.md) | Helmsman / Read-only Code Review + daily ledger (3-tier archive: project/workspace `.agents/straw-hat/ledger/` or global `~/.agents/straw-hat/ledger/`) | Review: `delegate_task` (`review`, `plan`); Ledger: `schedule_task` (13:00 daily) |
 | **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper / Read-only efficiency audit (**direct to user**) + cross-model plan Verify / Debate (**delivered to Nami**) | Audit: `schedule_task` (13:30 daily); Plan Debate: `delegate_task` (`review`, `plan`) |
-| **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor / On-demand async context triage + busy-time front desk (read-only, excluded from concurrency budget) | Async: `delegate_task` (`research`, `plan`, `mode: "async"`); Busy/status card: `mode: "wait"`, `timeoutMs: 12000` |
+| **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor / On-demand async context triage, cross-session handoff cards + busy-time front desk (read-only, excluded from concurrency budget) | Async: `delegate_task` (`research`, `plan`, `mode: "async"`); Busy/status card: `mode: "wait"`, `timeoutMs: 12000` |
 
 ## 🚀 Quick Start
 

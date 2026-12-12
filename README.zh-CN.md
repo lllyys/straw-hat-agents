@@ -25,7 +25,7 @@
 | **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家 / 只读深度架构规划与可并行拆解（Depth 2） | `delegate_task` (`design`, `plan`) |
 | **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（三级归档：单仓/工作区 `.agents/straw-hat/ledger/` 或全局 `~/.agents/straw-hat/ledger/`） | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task`（每日 13:00） |
 | **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`（每日 13:30）；方案辩论: `delegate_task` (`review`, `plan`) |
-| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 按需异步状态整理 + 娜美忙时临时接单（只读前台，不占并发名额） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时/状态卡特例: `mode: "wait"`, `timeoutMs: 12000` |
+| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 按需异步状态整理、跨会话交接卡 + 娜美忙时临时接单（只读前台，不占并发名额） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时/状态卡特例: `mode: "wait"`, `timeoutMs: 12000` |
 
 ## 🚀 快速上手
 
