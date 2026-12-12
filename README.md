@@ -4,26 +4,28 @@
   <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-> Minimal, Markdown-driven multi-agent team configs for **T3 Code**, featuring platform-agnostic role personas, decoupled model routing, and cross-model reviews.
+> Minimal, Markdown-driven multi-agent team configs for **T3 Code**, featuring a three-tier routing topology, platform-agnostic role personas, decoupled model routing, and cross-model code, integration, and plan reviews.
 
 ## 🧭 Philosophy
 
-- **Single Entry Point**: Talk only to **Nami** in the main thread; workers deliver exclusively back to Nami (except **Usopp**, who reports efficiency audits directly to you).
-- **Max 2 Parallel Workers**: Only **Zoro** and **Sanji** code in parallel—each in an isolated Git worktree with strictly disjoint file ownership.
-- **Cross-Model Verification**: Treat single-provider output as untrusted across both writes and reads—enforce cross-vendor **Jinbe** (Code Review), cross-provider **Verify / Debate** on **Robin**'s major plans & research before sign-off, and cross-vendor **Usopp** (Efficiency Audit).
+- **Three-Tier Topology & Single Dispatch Entry (Max Depth = 2)**: The **main thread (Depth 0)** acts strictly as an ultra-thin router—no business persona, only routing, verbatim relay, handoff logging, and emergency control. All business work enters through **Nami (Depth 1)**, the singleton coordinator (assisted by read-only front-desk **Chopper** for status cards and message triage while Nami is busy). All execution crew run at **Depth 2** (leaf level) and must never spawn further sub-tasks. Every crew member delivers back to Nami—only **Usopp**'s **efficiency audits** report directly to you (his plan debates still deliver to Nami).
+- **Concurrency Budget & Multi-Instance Grouping**: Under a single Nami scope, at most **4** active sub-tasks run concurrently: up to **3** coding instances (**Zoro / Sanji**, freely grouped across multiple instances) and at most **2** in the same repository (with at most **1** shared checkout—never stacked with isolated Git worktrees to reach 3; non-Git folders degrade to serial). Read-only tasks use the remaining slots. Parallel coding requires strictly disjoint file ownership (shared contracts, lockfiles, and coupled migrations run serially). Read-only work may run in parallel across independent projects/topics, while a single coupled domain progresses in order: `Plan Sign-off → Code Commit → Review`.
+- **Cross-Model Verification & Integration Review**: Treat single-provider output as untrusted across both writes and reads. Every standalone code delivery (pinned to a branch and commit SHA) requires a read-only cross-vendor review by **Jinbe** (up to **2** revision rounds before escalating to you or Robin). Before merging multiple parallel branches in the same repo, a designated coding instance creates a temporary integration branch to run joint tests, followed by a final read-only integration review from Jinbe. Any new commit after approval automatically invalidates the prior review and requires re-review; final merge decisions stay with you. Major plans and deep research from **Robin** undergo cross-vendor **Verify / Debate** by **Usopp** before sign-off, paired with Usopp's cross-vendor efficiency audits.
 - **Zero Duplication & Decoupled Models**: `crew/*.md` stay 100% platform/model/Git-command agnostic. Global defaults live in [`models.md`](models.md), overridable per workspace via `models.local.md`.
 
 ## 👥 Crew Roster
 
-| Member | File | Role | T3 Code Mode |
+> The main thread (**Depth 0**) is an ultra-thin router that never reads business code or dispatches Depth 2 crew directly. The table below lists the Depth 1 coordinator, busy-time front desk, and Depth 2 crew members.
+
+| Member | File | Role | T3 Code Dispatch Mode |
 | :--- | :--- | :--- | :--- |
-| **Nami** | [`crew/nami.md`](crew/nami.md) | Navigator & Coordinator (Sole main entry, dispatch & synthesis) | Main Thread (`Plan` recommended) |
-| **Zoro** | [`crew/zoro.md`](crew/zoro.md) | Swordsman (Core implementation & heavy lifting) | `implementation`, `worktree`, `default` |
-| **Sanji** | [`crew/sanji.md`](crew/sanji.md) | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree`, `default` |
-| **Robin** | [`crew/robin.md`](crew/robin.md) | Archaeologist (Read-only architecture & parallel breakdown) | `design`, `plan` |
-| **Jinbe** | [`crew/jinbe.md`](crew/jinbe.md) | Helmsman (Read-only Code Review & nightly ledger in `~/.agents/straw-hat/ledger/`) | `review` (`plan`) + `schedule_task` |
-| **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper (Read-only collaboration & communication efficiency audit direct to user + cross-model plan Verify / Debate) | `schedule_task` + `review` (`plan`) |
-| **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor (On-demand status cards & temporary message triage while Nami is busy) | `research`, `plan` |
+| **Nami** | [`crew/nami.md`](crew/nami.md) | Navigator / **Depth 1** Coordinator & Sole Business Entry (singleton ≤ 1; task breakdown, dispatch, integration gate & synthesis) | `delegate_task` (`mode: "async"`, `interactionMode: "inherit"`, singleton ≤ 1) |
+| **Zoro** | [`crew/zoro.md`](crew/zoro.md) | Swordsman / Core implementation & heavy lifting (Depth 2) | `delegate_task` (`implementation`, `worktree`, `default`, multi-instance capable) |
+| **Sanji** | [`crew/sanji.md`](crew/sanji.md) | Cook / Parallel dev, refactoring, tests & edge cases (Depth 2) | `delegate_task` (`implementation`, `worktree`, `default`, multi-instance capable) |
+| **Robin** | [`crew/robin.md`](crew/robin.md) | Archaeologist / Read-only architecture & parallel breakdown (Depth 2) | `delegate_task` (`design`, `plan`) |
+| **Jinbe** | [`crew/jinbe.md`](crew/jinbe.md) | Helmsman / Read-only Code Review + nightly ledger (archived to `.agents/straw-hat/ledger/YYYY-MM-DD.md` under the project root) | Review: `delegate_task` (`review`, `plan`); Ledger: `schedule_task` |
+| **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper / Read-only efficiency audit (**direct to user**) + cross-model plan Verify / Debate (**delivered to Nami**) | Audit: `schedule_task`; Plan Debate: `delegate_task` (`review`, `plan`) |
+| **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor / On-demand multi-project status cards + temporary triage while Nami is busy (read-only front desk) | `delegate_task` (`research`, `plan`, `mode: "wait"`, `timeoutMs: 12000`) |
 
 ## 🚀 Quick Start
 
@@ -41,8 +43,8 @@
      ```
 3. **Optional Per-Project Model Override**
    Copy [`models.local.example.md`](models.local.example.md) to `<your-project>/models.local.md` (add `/models.local.md` to `.gitignore` or `info/exclude`) to override specific `(Role, Scenario)` entries. **Parent-directory lookup is supported** (nearest wins)—place one `models.local.md` in an outer workspace directory and all child projects inherit it automatically without duplicate setup.
-4. **`Plan` Mode Guardrail (Recommended)**
-   Keep the main T3 Code thread in read-only **`Plan`** mode so **Nami** never edits business files by accident. When dispatching via `delegate_task`, Nami explicitly passes `interactionMode: "default"` for **Zoro / Sanji** and `interactionMode: "plan"` for read-only crew members.
+4. **`Plan` / `Default` Mode Guardrail & `interactionMode` Convention**
+   Keep the main T3 Code thread in **`Plan`** mode during read-only planning or discussion as an accidental-edit guardrail; switch back to **`Default`** mode before dispatching coding tasks or maintaining allowlisted files (`AGENTS.md`, `models.local.md`), then restore as needed. The main thread dispatches **Nami** with `mode: "async"` and `interactionMode: "inherit"` (singleton ≤ 1); Nami explicitly passes `interactionMode: "default"` for **Zoro / Sanji** and `interactionMode: "plan"` for read-only crew (**Robin / Jinbe Review / Usopp Debate / Chopper**).
 
 ## 📄 License
 

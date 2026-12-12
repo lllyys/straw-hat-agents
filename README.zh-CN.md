@@ -4,26 +4,28 @@
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-> 面向 **T3 Code** 的极简 Markdown 多 Agent 团队配置库：角色人设与平台/模型彻底解耦，内置跨厂商代码审查与协同效能审计。
+> 面向 **T3 Code** 的极简 Markdown 多 Agent 团队配置库：三层拓扑解耦调度、角色人设与平台/模型彻底分离，内置跨厂商代码与集成审查、方案辩论及协同效能审计。
 
 ## 🧭 设计理念
 
-- **单一主入口**：日常只与主线程的 **娜美（Nami）** 对话；除 **乌索普** 直报用户外，执行船员统一向娜美交付。
-- **并行上限 ≤ 2**：最多派 **索隆（Zoro）** 与 **山治（Sanji）** 在独立 Git Worktree 中并行编码，预先划定互斥文件边界。
-- **Cross-Model 交叉验证**：读写两端均视单一 Provider 输出为不可靠——代码交付经**甚平**跨厂商 Review，**罗宾**的重大方案与深度调研拍板前引入另一家 Provider 交叉验证/辩论（Verify / Debate），配合**乌索普**跨厂商效能审计，消除同源盲区。
+- **三层拓扑与单一调度口（Max Depth = 2）**：**主线程（Depth 0）** 仅作极轻中继底座（Router），不绑定业务人格，负责路由、原样转达、交接登记与紧急控制；所有业务统一由 **Depth 1** 单例总调度 **娜美（Nami）** 承接与编排（娜美忙碌或查看进展时，由只读前台 **乔巴（Chopper）** 协助临时接单分类或出状态卡）；所有业务船员均为 **Depth 2**（最底层），严禁继续向下派发子任务。除 **乌索普** 的**效能审计**直报用户外，其余成员及乌索普的方案辩论均统一向娜美交付。
+- **并发预算与多实例编组**：同一娜美调度范围内在途下级船员子任务合计 **≤ 4**，其中编码实例（**索隆 / 山治**自由多实例编组）合计 **≤ 3**、**同仓编码合计 ≤ 2**（其中共享检出 **≤ 1**，禁止与独立 Git Worktree 叠加出 3 个；非 Git 仓库自动降级为串行），只读任务使用剩余名额；编码前预先划定互斥文件范围（共享契约/锁文件/关联迁移须串行）；跨独立项目/主题允许并行只读，同耦合域按「规划确认 → 编码提交 → 审查」推进。
+- **Cross-Model 交叉验证与集成审查**：读写两端均视单一 Provider 输出为不可靠——每份独立代码交付（绑定分支与 commit SHA）须经 **甚平** 跨厂商只读审查（打回原执行者 **≤ 2 轮**，超出升级用户或罗宾）；同仓多分支并行交付合入前，须由指定编码实例建临时集成分支跑通联合测试并经甚平做最终集成只读审查；无论单分支审查还是集成审查，过审后若再有新提交，原审查结论均自动失效须重新送审，最终合并由用户拍板。**罗宾**的重大规划与深度调研拍板前须经 **乌索普** 跨厂商方案辩论（Verify / Debate），配合乌索普跨厂商效能审计，消除同源盲区。
 - **规则不重复、模型可解耦**：`crew/*.md` 保持 100% 平台/模型/Git 命令无关；全局默认见 [`models.md`](models.md)，项目级局部覆盖用 `models.local.md`。
 
 ## 👥 船员花名册
 
-| 成员 | 文件 | 职责定位 | T3 Code 调度模式 |
+> 主线程（**Depth 0**）为极轻中继底座（Router），不读业务代码、不跨过娜美直派业务船员；下表为 Depth 1 总调度、忙时前台与 Depth 2 业务船员。
+
+| 成员 | 文件 | 职责定位 | T3 Code 调度方式 |
 | :--- | :--- | :--- | :--- |
-| **娜美（Nami）** | [`crew/nami.md`](crew/nami.md) | 航海士 / 总调度（唯一主入口，拆任务、派活、汇总） | 主 Thread（建议常驻 `Plan`） |
-| **索隆（Zoro）** | [`crew/zoro.md`](crew/zoro.md) | 剑士（核心攻坚与快速实现） | `implementation`, `worktree`, `default` |
-| **山治（Sanji）** | [`crew/sanji.md`](crew/sanji.md) | 厨师（并行开发、重构、测试与边界打磨） | `implementation`, `worktree`, `default` |
-| **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家（只读深度架构权衡与可并行拆解） | `design`, `plan` |
-| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手（只读 Code Review + 每晚归档日志至 `~/.agents/straw-hat/ledger/`） | `review` (`plan`) + `schedule_task` |
-| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手（只读协同与沟通效率审计直报用户 + 跨厂商方案辩论） | `schedule_task` + `review` (`plan`) |
-| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医（按需多项目状态卡 + 娜美忙时临时接单分类） | `research`, `plan` |
+| **娜美（Nami）** | [`crew/nami.md`](crew/nami.md) | 航海士 / **Depth 1** 总调度与唯一业务入口（单例 ≤ 1，拆任务、派活、集成把关与汇总） | `delegate_task` (`mode: "async"`, `interactionMode: "inherit"`，单例 ≤ 1) |
+| **索隆（Zoro）** | [`crew/zoro.md`](crew/zoro.md) | 剑士 / 攻坚与快速实现（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
+| **山治（Sanji）** | [`crew/sanji.md`](crew/sanji.md) | 厨师 / 并行开发、重构、测试与边界打磨（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
+| **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家 / 只读深度架构规划与可并行拆解（Depth 2） | `delegate_task` (`design`, `plan`) |
+| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（归档至当前项目根目录 `.agents/straw-hat/ledger/YYYY-MM-DD.md`） | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task` |
+| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`；方案辩论: `delegate_task` (`review`, `plan`) |
+| **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 按需多项目状态卡 + 娜美忙时临时接单分类（只读前台） | `delegate_task` (`research`, `plan`, `mode: "wait"`, `timeoutMs: 12000`) |
 
 ## 🚀 快速上手
 
@@ -41,8 +43,8 @@
      ```
 3. **分项目覆盖模型（可选）**
    参考 [`models.local.example.md`](models.local.example.md)，在项目根目录创建 `models.local.md`（建议将 `/models.local.md` 加入 `.gitignore` 或 `info/exclude`）按 `(角色, 场景)` 覆盖指定模型。**支持逐级向上查找父目录的 `models.local.md`**（就近覆盖）——在外层工作区放 1 份 `models.local.md`，其下所有子项目自动继承，无需重复配置。
-4. **`Plan` 模式防手滑建议**
-   日常将 T3 Code 主线程常驻在 **`Plan`** 只读模式，作为娜美“只调度不动手”的天然护栏；娜美调用 `delegate_task` 派 **索隆 / 山治** 时显式传 `interactionMode: "default"`，派只读成员时显式传 `interactionMode: "plan"`。
+4. **`Plan` / `Default` 模式护栏与 `interactionMode` 约定**
+   纯只读规划或讨论阶段可将 T3 Code 主线程保持在 **`Plan`** 模式作为防手滑护栏；需要派发编码任务或维护白名单（`AGENTS.md`、`models.local.md`）前须先切回 **`Default`** 模式，写完按需恢复。主线程以 `mode: "async"` + `interactionMode: "inherit"` 派发 **娜美**（单例 ≤ 1）；娜美派 **索隆 / 山治** 时显式传 `interactionMode: "default"`，派只读成员（**罗宾 / 甚平 Review / 乌索普辩论 / 乔巴**）时显式传 `interactionMode: "plan"`。
 
 ## 📄 开源协议
 
