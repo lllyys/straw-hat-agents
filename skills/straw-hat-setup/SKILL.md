@@ -68,16 +68,16 @@ description: "一键为当前项目安装草帽一伙（Straw Hat Crew）AI 团�
    - **未指明具体方案时**，询问用户要覆盖哪些 `(角色, 场景)`，并提供快捷预设：
      - **预设 A（禁用 Claude）**：
        - `(**甚平（Jinbe）**, Code Review)` → `codex` / `gpt-6.3-astra`（`reasoningEffort: "medium"`）
-     - **预设 B（主力 Codex + Antigravity 交叉审查）**：确保“主力编码 + 罗宾规划”与“甚平 Review + 罗宾交叉验证”分属不同 Provider：
+     - **预设 B（主力 Codex + Antigravity 交叉审查）**：确保“主力编码 + 罗宾规划”与“甚平 Review + 乌索普方案辩论”分属不同 Provider：
        - `(**索隆（Zoro）**, 攻坚编码)` → `codex` / `gpt-6.3-astra`（`reasoningEffort: "medium"`）
        - `(**山治（Sanji）**, 并行/稳健编码)` → `codex` / `gpt-6.3-astra`（`reasoningEffort: "medium"`）
        - `(**罗宾（Robin）**, 深度架构规划)` → `codex` / `gpt-6.3-astra`（`reasoningEffort: "high"`）
        - `(**甚平（Jinbe）**, Code Review)` → `antigravity` / `gemini-4-carbon`（`thought_level: "high"`）
-       - `(**罗宾（交叉验证）**, 方案 Verify / Debate)` → `antigravity` / `gemini-4-carbon`（`thought_level: "high"`）
+       - `(**乌索普（Usopp）**, 方案 Verify / Debate)` → `antigravity` / `gemini-4-carbon`（`thought_level: "high"`）
      - **自定义**：由用户指定任意 `(角色, 场景)`、`providerInstanceId`、`model` 与 `options`。
 
 3. **跨厂商自检与安全写入 `$PROJECT_ROOT/models.local.md`**
-   - **落盘前跨厂商自检**：先将待写入项与上层继承配置合并，校验最终生效表是否满足跨厂商铁律——`甚平 Code Review` 的 Provider **不得等于** `索隆 攻坚编码` 或 `山治 并行/稳健编码` 的 Provider，且 `罗宾（交叉验证） 方案 Verify / Debate` 的 Provider **不得等于** `罗宾 深度架构规划` 的 Provider。若冲突，必须在写入前警告用户并提示调整。
+   - **落盘前跨厂商自检**：先将待写入项与上层继承配置合并，校验最终生效表是否满足跨厂商铁律——`甚平 Code Review` 的 Provider **不得等于** `索隆 攻坚编码` 或 `山治 并行/稳健编码` 的 Provider，且 `(乌索普（Usopp）, 方案 Verify / Debate)` 的 Provider **不得等于** `罗宾 深度架构规划` 的 Provider。若冲突，必须在写入前警告用户并提示调整。
    - **严禁静默覆盖已有 `$PROJECT_ROOT/models.local.md`**：若 `$PROJECT_ROOT/models.local.md` 已存在，必须读取现有表格并按 `(角色, 场景)` 复合主键**增量合并更新**（保留用户此前配置的其他覆盖行；若整表替换或删除旧行须先询问用户确认）。
    - 按标准 Markdown 表格写入 `$PROJECT_ROOT/models.local.md`（仅需列出本项目覆盖的 `(角色, 场景)` 行，其余自动继承父目录或全局 `~/.agents/straw-hat/models.md`）：
      ```markdown

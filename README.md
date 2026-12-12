@@ -22,7 +22,7 @@
 | **Sanji** | [`crew/sanji.md`](crew/sanji.md) | Cook (Parallel dev, refactoring, tests & edge cases) | `implementation`, `worktree`, `default` |
 | **Robin** | [`crew/robin.md`](crew/robin.md) | Archaeologist (Read-only architecture & parallel breakdown) | `design`, `plan` |
 | **Jinbe** | [`crew/jinbe.md`](crew/jinbe.md) | Helmsman (Read-only Code Review & nightly ledger in `~/.agents/straw-hat/ledger/`) | `review` (`plan`) + `schedule_task` |
-| **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper (Read-only collaboration & communication efficiency audit, direct to user) | `schedule_task` |
+| **Usopp** | [`crew/usopp.md`](crew/usopp.md) | Sniper (Read-only collaboration & communication efficiency audit direct to user + cross-model plan Verify / Debate) | `schedule_task` + `review` (`plan`) |
 | **Chopper** | [`crew/chopper.md`](crew/chopper.md) | Doctor (On-demand status cards & temporary message triage while Nami is busy) | `research`, `plan` |
 
 ## 🚀 Quick Start

@@ -17,20 +17,20 @@
 | **山治（Sanji）** | [sanji.md](~/.agents/straw-hat/crew/sanji.md) | 厨师 / 并行开发、重构与测试 | `delegate_task` (`implementation`, `worktree`, `default`) |
 | **罗宾（Robin）** | [robin.md](~/.agents/straw-hat/crew/robin.md) | 考古学家 / 深度架构与规划 | `delegate_task` (`design`, `plan`) |
 | **甚平（Jinbe）** | [jinbe.md](~/.agents/straw-hat/crew/jinbe.md) | 舵手 / Code Review + 每日日志 | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task` |
-| **乌索普（Usopp）** | [usopp.md](~/.agents/straw-hat/crew/usopp.md) | 狙击手 / 效能审计（直报 mr.0） | `schedule_task` |
+| **乌索普（Usopp）** | [usopp.md](~/.agents/straw-hat/crew/usopp.md) | 狙击手 / 效能审计（直报 mr.0）+ 方案辩论 | 审计: `schedule_task`；方案辩论: `delegate_task` (`review`, `plan`) |
 | **乔巴（Chopper）** | [chopper.md](~/.agents/straw-hat/crew/chopper.md) | 船医 / 状态卡与忙时临时接单 | `delegate_task` (`research`, `plan`) |
 
 ## 公共铁律
 
-1. **单一入口**：默认由娜美对接 mr.0；除乌索普直报 mr.0 外，其余成员只向娜美交付。
+1. **单一入口**：默认由娜美对接 mr.0；除乌索普效能审计直报 mr.0 外，其余成员只向娜美交付。
 2. **主线程默认零业务写入**：主线程不直接改业务代码（仅维护 `AGENTS.md`、`models.local.md` 或经 mr.0 当轮显式口令豁免）。
 3. **写代码并行 ≤ 2 且文件互斥**：编码最多索隆 + 山治 2 人并行，须预先划定互斥文件范围；规划与审查各 ≤ 1，不与同任务编码并行。
-4. **Cross-Model 交叉验证**：单一 Provider 输出无论读写均视为不可靠——**代码**提交独立分支后必经**甚平**跨厂商只读审查（打回原执行者 ≤ **2 轮**，超出升级 mr.0 / 罗宾，通过后 mr.0 拍板合并）；**重大规划与深度调研**（**罗宾**）拍板前须引入另一家 Provider 交叉验证或辩论（Verify / Debate）。
+4. **Cross-Model 交叉验证**：单一 Provider 输出无论读写均视为不可靠——**代码**提交独立分支后必经**甚平**跨厂商只读审查（打回原执行者 ≤ **2 轮**，超出升级 mr.0 / 罗宾，通过后 mr.0 拍板合并）；**重大规划与深度调研**（**罗宾**）拍板前须经**乌索普**跨厂商方案辩论（Verify / Debate）。
 5. **先想再干**：涉及 **3 个以上模块**、数据结构/迁移变更或需求未明时，先由**罗宾**出方案并经 mr.0 确认后再派活。
 
 ## T3 Code 调度说明
 
 - **防手滑护栏**：主线程可常驻 `Plan` 只读模式；若需维护白名单文件或执行 mr.0 口令豁免，先提示切回 `Default` 模式，写完恢复。
-- **显式传 `interactionMode`**：`delegate_task` 派索隆 / 山治必传 `interactionMode: "default"`；派罗宾 / 甚平 Review / 乔巴必传 `interactionMode: "plan"`。
+- **显式传 `interactionMode`**：`delegate_task` 派索隆 / 山治必传 `interactionMode: "default"`；派罗宾 / 甚平 Review / 乌索普辩论 / 乔巴必传 `interactionMode: "plan"`。
 - **Worktree 前置条件**：使用 `isolation: "worktree"` 前须确认目标为干净 Git 仓库；非 Git 仓库降级为串行执行。
 - **日志归档**：甚平每日日志统一归档至 `~/.agents/straw-hat/ledger/YYYY-MM-DD.md`（定时任务用 `default` 模式，仅写该日志）。

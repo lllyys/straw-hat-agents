@@ -22,7 +22,7 @@
 | **山治（Sanji）** | [`crew/sanji.md`](crew/sanji.md) | 厨师（并行开发、重构、测试与边界打磨） | `implementation`, `worktree`, `default` |
 | **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家（只读深度架构权衡与可并行拆解） | `design`, `plan` |
 | **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手（只读 Code Review + 每晚归档日志至 `~/.agents/straw-hat/ledger/`） | `review` (`plan`) + `schedule_task` |
-| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手（只读协同与沟通效率审计，直报用户） | `schedule_task` |
+| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手（只读协同与沟通效率审计直报用户 + 跨厂商方案辩论） | `schedule_task` + `review` (`plan`) |
 | **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医（按需多项目状态卡 + 娜美忙时临时接单分类） | `research`, `plan` |
 
 ## 🚀 快速上手
