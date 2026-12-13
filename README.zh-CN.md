@@ -34,7 +34,7 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **在任意项目中启用**
-   - **通过 `straw-hat-setup` Skill（推荐）**：将 [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) 软链至全局 Skills 目录（`mkdir -p ~/.agents/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`；Antigravity 用户同步执行 `mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`，或按需软链至 `~/.claude/skills`、`~/.codex/skills`），随后在任意项目中调用 `straw-hat-setup` 即可自动安装 `AGENTS.md` 或查看/配置 `models.local.md`。
+   - **通过 `straw-hat-setup` Skill（推荐）**：将 [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) **实体拷贝**至全局 Skills 目录（避免使用软链触发 Antigravity 等宿主的路径保护拦截；幂等安装/更新命令：`mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/straw-hat-setup && cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`；Antigravity 用户同步执行 `mkdir -p ~/.gemini/config/skills && rm -rf ~/.gemini/config/skills/straw-hat-setup && cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`，或按需拷贝至 `~/.claude/skills`、`~/.codex/skills`），随后在任意项目中调用 `straw-hat-setup` 即可自动安装 `AGENTS.md` 或查看/配置 `models.local.md`。
    - **手动启用**：
      ```bash
      cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md

@@ -34,7 +34,7 @@
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```
 2. **Enable in Any Project**
-   - **Via `straw-hat-setup` Skill (Recommended)**: Symlink [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) to your global skills folder (`mkdir -p ~/.agents/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`; for Antigravity also run `mkdir -p ~/.gemini/config/skills && ln -sfn ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`, or symlink to `~/.claude/skills` / `~/.codex/skills`), then invoke `straw-hat-setup` in any project to auto-install `AGENTS.md` or view/configure `models.local.md`.
+   - **Via `straw-hat-setup` Skill (Recommended)**: **Copy** [`skills/straw-hat-setup`](skills/straw-hat-setup/SKILL.md) as a real directory into your global skills folder (avoid symlinks, which can trigger path-protection blocks in hosts such as Antigravity; idempotent install/update: `mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/straw-hat-setup && cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup`; for Antigravity also run `mkdir -p ~/.gemini/config/skills && rm -rf ~/.gemini/config/skills/straw-hat-setup && cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.gemini/config/skills/straw-hat-setup`, or copy to `~/.claude/skills` / `~/.codex/skills`), then invoke `straw-hat-setup` in any project to auto-install `AGENTS.md` or view/configure `models.local.md`.
    - **Manual**:
      ```bash
      cp ~/.agents/straw-hat/AGENTS.template.md /path/to/your-project/AGENTS.md
