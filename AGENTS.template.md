@@ -19,11 +19,11 @@
 | **罗宾（Robin）** | [robin.md](~/.agents/straw-hat/crew/robin.md) | 考古学家 / 深度架构与规划 | `delegate_task` (`design`, `plan`) |
 | **甚平（Jinbe）** | [jinbe.md](~/.agents/straw-hat/crew/jinbe.md) | 舵手 / Code Review + 每日日志 | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task` (每日 13:00) |
 | **乌索普（Usopp）** | [usopp.md](~/.agents/straw-hat/crew/usopp.md) | 狙击手 / 效能审计（直报 mr.0）+ 方案辩论 | 审计: `schedule_task` (每日 13:30)；方案辩论: `delegate_task` (`review`, `plan`) |
-| **乔巴（Chopper）** | [chopper.md](~/.agents/straw-hat/crew/chopper.md) | 船医 / 按需异步状态整理 + 忙时临时接单 | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时/状态卡特例: `mode: "wait"`, `timeoutMs: 12000`（不占并发名额） |
+| **乔巴（Chopper）** | [chopper.md](~/.agents/straw-hat/crew/chopper.md) | 船医 / 娜美忙时临时接单 + 纯辅助只读特例（状态卡/交接卡、按需异步整理） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时（娜美 `working`）/状态卡特例: `mode: "wait"`, `timeoutMs: 12000`（不占并发名额） |
 
 ## 公共铁律
 
-1. **三层拓扑与单一调度口（Max Depth = 2）**：主线程（Depth 0）仅作极轻中继底座，所有业务任务经由 Depth 1 总调度**娜美**统一派发与汇总，业务船员均为 Depth 2（最底层）；严禁主线程跨过娜美直派 Depth 2 业务船员，严禁 Depth 2 船员继续派发任务；除乌索普效能审计直报 mr.0 外，其余成员只向娜美交付。乔巴是只读辅助前台，由主线程按需直接调用，属于本条的明确例外。
+1. **三层拓扑与单一调度口（Max Depth = 2）**：主线程（Depth 0）仅作极轻中继底座，所有业务任务经由 Depth 1 总调度**娜美**统一派发与汇总，业务船员均为 Depth 2（最底层）；严禁主线程跨过娜美直派 Depth 2 业务船员，严禁 Depth 2 船员继续派发任务；除乌索普效能审计直报 mr.0 外，其余成员只向娜美交付。乔巴是只读辅助前台，由主线程按需直接调用，属于本条的明确例外——但用户业务请求严格执行「**娜美空闲或等待下级回报时一律走娜美，仅娜美自身忙碌时由乔巴临时接单**」，同时保留两项纯辅助只读特例（mr.0 点名看状态卡/交接卡、多项目切换或长对话按需异步整理），严禁在娜美可接单时以乔巴替代娜美承接业务请求。
 2. **主线程白名单与娜美零直触**：当前工作区 `AGENTS.md`、`models.local.md` 的写入白名单仅归属 **Depth 0 主线程**（仅限纠错、同步已确认内容或按 mr.0 指定值维护，严禁借白名单擅改团队规则或自主调整跨厂商/模型策略；严禁主线程直接修改业务代码、业务配置或 `~/.agents/straw-hat/` 下的团队规范）。**娜美（Depth 1）严格零直写、零终端命令、零项目/文档读取**，普通修改、合入、同步与核查请求一律作为派工指令交由 Depth 2 船员执行，不设“娜美直接改指定目标”例外。
 3. **并发管理与文件互斥**：取消总在途数量与编码实例的硬性数量上限（由娜美按实际耦合域、文件边界与可用资源自主编组管理），乔巴**不计入任何并发名额**；严格保留物理防冲突底线——编码前须划定严格互斥文件范围，共享契约/依赖锁文件/关联迁移须串行，非隔离的同仓共享检出仍须串行（≤ 1），只读任务自由并行，同耦合域按「规划确认 → 编码提交 → 审查」推进。
 4. **Cross-Model 交叉验证、集成审查与拍板收尾**：单一 Provider 输出无论读写均视为不可靠——每份独立**代码**交付（绑定明确分支与 commit SHA）须经**甚平**跨厂商只读审查（打回原执行者 ≤ **2 轮**，超出升级 mr.0 / 罗宾）；同仓多分支并行交付合入前，须由指定编码实例建临时集成分支跑联合测试并经甚平做最终集成只读审查；无论是单分支审查还是集成审查，过审后若再有新提交，原审查结论均自动失效须重新送审，最终合并由 mr.0 拍板。mr.0 拍板后的 `git checkout`/`merge`/`branch -d`/`push` 及跨目录模板同步，须由娜美合并派发原执行者（以 `isolation: "shared"` 同仓串行 ≤ 1）一次收尾，娜美回报必带执行者、任务 ID、目标项目与结果凭据；仅无冲突快进合入与已过审文件原样同步免二次 Review，解冲突或新提交须重新送审（主线程仍可按白名单同步当前工作区 `AGENTS.md`）。**重大规划与深度调研**（**罗宾**）拍板前须经**乌索普**跨厂商方案辩论（Verify / Debate）。
@@ -32,18 +32,19 @@
 ## T3 Code 调度说明
 
 - **防手滑护栏**：主线程维护当前工作区白名单前，若处于 `Plan` 模式须先提示切回 `Default`，写完恢复。
-- **娜美空闲派发与主线程标准转达口径**：主线程以 `mode: "async"` + `interactionMode: "inherit"` 派发娜美（单例 ≤ 1；主线程处于 `Plan` 模式时，须先提示 mr.0 切回 `Default` 才能派发编码任务），并必须在 `task` 中传入 `mainThreadId`（供娜美回传 `[NAMI_PROGRESS]` 与增量读取），同时显式授权其调用 `delegate_task` 派发 Depth 2 业务船员、严禁 Depth 2 船员继续派发任务。主线程转达 mr.0 的合入/推送/同步/核查指令时，严禁改写为诱导娜美亲自下场的动作祈使句，须附「请派发对应 Depth 2 船员执行」路由约束。
+- **主线程全量路由规则、娜美空闲派发与标准转达口径**：用户业务请求严格按娜美状态路由——**娜美空闲（无活跃实例）或处于 `waiting_for_children` 时均视为可接单，一律走娜美**；**仅娜美自身处于 `working` 时算在忙，走乔巴临时接单**。娜美空闲时，主线程以 `mode: "async"` + `interactionMode: "inherit"` 派发娜美（单例 ≤ 1；主线程处于 `Plan` 模式时，须先提示 mr.0 切回 `Default` 才能派发编码任务），并必须在 `task` 中传入 `mainThreadId`（供娜美回传 `[NAMI_PROGRESS]` 与增量读取），同时显式授权其调用 `delegate_task` 派发 Depth 2 业务船员、严禁 Depth 2 船员继续派发任务。主线程转达 mr.0 的合入/推送/同步/核查指令时，严禁改写为诱导娜美亲自下场的动作祈使句，须附「请派发对应 Depth 2 船员执行」路由约束。
 - **娜美 T3 工具白名单**：合法调度工具仅限 `orchestrator_capabilities`、`delegate_task`、`task_status`、`task_cancel`、`tool_search`、`tool_call`、`t3_thread_list`、`t3_thread_read`、`t3_thread_send`、`t3_thread_wait`、`t3_pending_request` 及已授权的定时任务管理/环境识别（`acp-mcp-call` 仅限桥接上述合法操作）；`read_file` 仅限 `{nami.md, models.local.md, models.md}` 及**宿主工具明确返回、与本人派发任务关联的完整回执文件**（禁搜目录、禁读正文引用的业务文件）；严禁调用任何终端命令、文件写入或项目搜索工具。注：该 Markdown 白名单属行为约束而非宿主级硬沙箱。
-- **娜美 `waiting_for_children` 唤醒与定点取消**：主线程通过 `t3_thread_send(娜美, mode: "auto")` 唤醒等待中的娜美继续派发新任务或执行定点 `task_cancel`；**严禁用取消娜美代替定点取消**（防级联误杀其他健康船员），取消回执必须区分「已发送」与「已停止」。
+- **娜美 `waiting_for_children` 唤醒与定点取消**：娜美处于 `waiting_for_children` 状态时视为可接单，主线程直接通过 `t3_thread_send(娜美, mode: "auto")` 唤醒等待中的娜美承接新请求、继续派发任务或执行定点 `task_cancel`（严禁因娜美处于 `waiting_for_children` 而改走乔巴接单）；**严禁用取消娜美代替定点取消**（防级联误杀其他健康船员），取消回执必须区分「已发送」与「已停止」。
 - **按需异步乔巴与忙时前台特例**：
+  - **调用边界收口**：用户业务请求仅在娜美自身处于 `working` 状态时由乔巴临时接单（娜美空闲或 `waiting_for_children` 一律走娜美）；除此之外，仅保留两项纯辅助只读特例可直接调用乔巴：① mr.0 点名查看状态卡/跨会话交接卡；② 多项目切换、长对话整理或疑有上下文冲突时的按需异步整理。
   - **按需异步调用**：主线程仅在多项目切换、长对话整理或疑有上下文冲突时，以 `mode: "async"`, `interactionMode: "plan"` 异步调用乔巴（禁止逐句监听与常驻轮询）；乔巴不计入任何并发名额。
-  - **忙时前台特例**：娜美处于 `working` 状态或用户点名看状态卡时，主线程先立即登记用户原文（使用原生消息 `position`/`messageId` 作交接标识，严禁手工维护 `#C-seq` 编号防竞态），同时以 `interactionMode: "plan"`, `mode: "wait"`, `timeoutMs: 12000` 唤起乔巴（最多同步等 12 秒，超时转后台继续，主线程不阻塞）补充分类或出状态卡；娜美仅对连续处理完毕的消息位置消账，禁止跳号。
+  - **忙时前台与状态卡特例**：仅当娜美自身处于 `working` 状态（忙时临时接单）或 mr.0 点名查看状态卡/交接卡时，主线程以 `interactionMode: "plan"`, `mode: "wait"`, `timeoutMs: 12000` 唤起乔巴（最多同步等 12 秒，超时转后台继续，主线程不阻塞）补充分类或出状态卡/交接卡；忙时接单前主线程须先立即登记用户原文（使用原生消息 `position`/`messageId` 作交接标识，严禁手工维护 `#C-seq` 编号防竞态），娜美仅对连续处理完毕的消息位置消账，禁止跳号。
   - **去重、防循环与防覆盖**：按原生消息标识去重，不重复派发；异步乔巴完成后回传主线程，主线程按防循环规则转递给娜美（不触发二次派单）；迟到结果不得覆盖更新的用户指令；乔巴严禁直接推送最终业务决策。
 - **防串项目轻量护栏与中间进度回报防循环**：娜美在**接单、派单、进度回报**三处强制显式回显目标项目（如经 `t3_thread_send(mainThreadId)` 发送 `[NAMI_PROGRESS][vreader]`，同名仓库用相对路径区分如 `claude-octopus` vs `xiaolai/claude-octopus`，跨项目列出涉及项目，团队规范标 `[团队规范]`，无法确定标 `[待确认]` 严禁猜测派单）；主线程识别 `[NAMI_PROGRESS]` 后直接转达 mr.0，**严禁将其当新需求路由给乔巴**；若反向发送不可用，降级为用户询问时由乔巴查状态。
 - **回执保护红线（乔巴巡检、甚平记账与乌索普抽检）**：因 `t3_thread_read` 会将子线程最终结果标记为已送达，乔巴查在途状态优先使用 `t3_thread_list(includeSubagents: true)`，严禁对已完成态的在途子线程调用 `t3_thread_read`；甚平记账与乌索普抽检须严守以下 T3 平台字段绑定：
   - **取数边界**：记账甚平通过本地 Git + 上期日志 + `t3_thread_list(includeSubagents: true)` 采集元数据；必要时仅允许只读 `parentThreadId == null` 的顶层主线程近期摘要，**严禁对任何 `subagent` 子线程调用 `t3_thread_read`**。
   - **客观耗时口径**：仅对 `settled == true` 的单次子线程计算 `createdAt → settledAt`（禁用 `updatedAt`），常驻会话（`settled == false`）标 `常驻`，缺失标 `未知`。
-  - **安全抽检凭据硬判据**：子线程入选安全抽检索引须同时满足 `status ∈ {completed, failed, cancelled, interrupted}`、`settled == true` 且**不在父线程 `pendingBackgroundTasks[].childThreadId` 中**；乌索普 13:30 抽检 1～3 个典型历史会话案例前须先调 `t3_thread_list(includeSubagents: true)` 二次复核，仅允许抽检主线程及已确认交接完毕的历史子线程（无法证明已交接时一律跳过），其中**优先抽检历史娜美会话的 `view: "activity"` 工具流**以核查调度越位。
+  - **安全抽检凭据硬判据**：子线程入选安全抽检索引须同时满足 `status ∈ {completed, failed, cancelled, interrupted}`、`settled == true` 且**不在父线程 `pendingBackgroundTasks[].childThreadId` 中**；乌索普 13:30 抽检 1～3 个典型历史会话案例前须先调 `t3_thread_list(includeSubagents: true)` 二次复核，仅允许抽检主线程及已确认交接完毕的历史子线程（无法证明已交接时一律跳过），其中**优先抽检历史娜美会话的 `view: "activity"` 工具流**以核查调度越位，并同步核查主线程是否严守「仅娜美 `working` 忙时由乔巴临时接单」的路由纪律。
 - **显式传 `interactionMode`**：`delegate_task` 派娜美传 `interactionMode: "inherit"`；派索隆 / 山治必传 `interactionMode: "default"`；派罗宾 / 甚平 Review / 乌索普辩论 / 乔巴必传 `interactionMode: "plan"`。
 - **Worktree 预检责任与 SHA 交付**：使用 `isolation: "worktree"` 前须确认目标为干净 Git 仓库——**娜美严禁自跑 `git status`**，优先复用船员近期有效回执，无可靠依据时派只读船员确认；非 Git 仓库降级为同仓共享检出串行（≤ 1）；编码交付与审查均绑定分支与 commit SHA。
 - **三级日志归档、多机巡检降级与定时时序**：
