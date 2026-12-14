@@ -7,7 +7,7 @@
 | **娜美（Nami）** | Depth 1 总调度 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 主线程异步派发单例，统筹下级船员 |
 | **索隆（Zoro）** | 攻坚编码 | `antigravity` | `gemini-4-neon` | `thought_level: "medium"` | 主力编码 |
 | **山治（Sanji）** | 并行/稳健编码 | `antigravity` | `gemini-4-carbon` | `thought_level: "medium"` | 并行开发、重构、测试 |
-| **罗宾（Robin）** | 深度架构规划 | `antigravity` | `gemini-4-carbon` | `thought_level: "high"` | 只读规划 |
+| **罗宾（Robin）** | 深度架构规划 | `antigravity` | `gemini-4-carbon` | `thought_level: "medium"` | 只读规划 |
 | **乌索普（Usopp）** | 方案 Verify / Debate | `codex` | `gpt-6.3-astra` | `reasoningEffort: "medium"` | **强制跨厂商**，规划挑刺与辩论 |
 | **甚平（Jinbe）** | Code Review | `claudeAgent` | `claude-opus-5-5` | — | **强制跨厂商**，抓同源盲区 |
 | **甚平（Jinbe）** | 每日航海日志 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 定时记账，ETL 增量账本与审计索引 |
