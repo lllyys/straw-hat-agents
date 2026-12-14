@@ -13,6 +13,7 @@
 | **甚平（Jinbe）** | 每日航海日志 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 定时记账，ETL 增量账本与审计索引 |
 | **乌索普（Usopp）** | 效能审计 | `codex` | `gpt-6.3-astra` | `reasoningEffort: "medium"` | **强制跨厂商**，独立提反对意见 |
 | **乔巴（Chopper）** | 上下文状态卡 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 极速轻量，按需异步/忙时前台，不占并发名额 |
+| **布鲁克（Brook）** | 英文教练 / Quick English Fix | `antigravity` | `gemini-4-hydrogen` | `thought_level: "low"` | 英文教练 / Quick English Fix（不占并发名额，自动后台 Quick English Fix + `@brook` 按需英文润色/翻译） |
 
 ## Depth 0 主线程轻快模型推荐（仅供参考）
 
