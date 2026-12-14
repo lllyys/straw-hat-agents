@@ -11,6 +11,7 @@
 - **三层拓扑与单一调度口（Max Depth = 2）**：**主线程（Depth 0）** 仅作极轻中继底座（Router），不绑定业务人格，负责路由、原样转达、交接登记与紧急控制；所有业务统一由 **Depth 1** 单例总调度 **娜美（Nami）** 承接与编排——娜美空闲或处于等待子任务回报（`waiting_for_children`）状态时均视为可接单、一律路由给娜美；仅娜美自身处于忙碌（`working`）状态时，由主线程交只读前台 **乔巴（Chopper）** 临时接单分类，同时保留两项纯辅助只读特例（点名看状态卡/交接卡、多项目切换或长对话按需异步整理）。**布鲁克（Brook）** 为主线程直派的 Depth 1 独立英文教练辅助例外（不占并发名额、不修改代码、绝不调用 `delegate_task`），且**触发优先级高于常规业务路由**——命中自然语言英文、中英混杂或 `@brook` / `brook` 点名时主线程仅派布鲁克（必要时预建待命娜美，严禁同时将业务原文投递给娜美或乔巴），由布鲁克负责英文纠错、润色/翻译与 Why 说明，含业务指令时直接将 `[BROOK_HANDOFF]` 交付娜美执行（不经主线程中转）。所有业务船员均为 **Depth 2**（最底层），严禁继续向下派发子任务。除 **乌索普** 的**效能审计**直报用户、**布鲁克**直接向主线程（Depth 0）展示英文辅导（含业务指令时直传娜美执行）外，其余业务船员及乌索普的方案辩论均统一向娜美交付。
 - **弹性并发管理与物理防冲突底线**：取消总在途任务数与编码实例数的硬性数量上限（由娜美按耦合域、文件边界与资源对 **索隆 / 山治** 自由多实例编组），**乔巴**与**布鲁克**均不计入任何并发名额；严格保留物理防冲突底线——编码前须划定严格互斥文件范围（共享契约/依赖锁文件/关联迁移须串行），非隔离同仓共享检出仍须串行（≤ 1），只读任务自由并行，同耦合域按「规划确认 → 编码提交 → 审查」推进。
 - **Cross-Model 交叉验证与集成审查**：读写两端均视单一 Provider 输出为不可靠——每份独立代码交付（绑定分支与 commit SHA）须经 **甚平** 跨厂商只读审查（打回原执行者 **≤ 2 轮**，超出升级用户或罗宾）；同仓多分支并行交付合入前，须由指定编码实例建临时集成分支跑通联合测试并经甚平做最终集成只读审查；无论单分支审查还是集成审查，过审后若再有新提交，原审查结论均自动失效须重新送审，最终合并由用户拍板。**罗宾**的重大规划与深度调研拍板前须经 **乌索普** 跨厂商方案辩论（Verify / Debate），配合乌索普跨厂商效能审计，消除同源盲区。
+- **跨会话持久化记忆（单层热表 + 三级漏斗）**：每个工作区维护单层本地热表 `.agents/straw-hat/memory.md`（本地忽略不入业务 Git，软警戒 ≤ 60 行），按「L1 热表 → L2 常规代码/文档 → L3 按需派一次性只读罗宾在独立沙箱蒸馏 ≤ 10 行结论」三级漏斗收敛上下文；由娜美按唯一串行写口派索隆/山治维护（覆盖代码/文档收尾与纯讨论拍板双触发，纯记忆更新免 Code Review），配合甚平每日只读巡检记忆遗漏与 >14 天 `待复核` 候选（不自动删除）、乔巴交接卡只读融合及乌索普审计抽检，兼顾跨会话零失忆与防污染。
 - **规则不重复、模型可解耦**：`crew/*.md` 保持 100% 平台/模型/Git 命令无关；全局默认见 [`models.md`](models.md)，项目级局部覆盖用 `models.local.md`。
 
 ## 👥 船员花名册
@@ -22,9 +23,9 @@
 | **娜美（Nami）** | [`crew/nami.md`](crew/nami.md) | 航海士 / **Depth 1** 总调度与唯一业务入口（单例 ≤ 1，拆任务、派活、集成把关与汇总） | `delegate_task` (`mode: "async"`, `interactionMode: "inherit"`，单例 ≤ 1) |
 | **索隆（Zoro）** | [`crew/zoro.md`](crew/zoro.md) | 剑士 / 攻坚与快速实现（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
 | **山治（Sanji）** | [`crew/sanji.md`](crew/sanji.md) | 厨师 / 并行开发、重构、测试与边界打磨（Depth 2） | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
-| **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家 / 只读深度架构规划与可并行拆解（Depth 2） | `delegate_task` (`design`, `plan`) |
-| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（三级归档：单仓/工作区 `.agents/straw-hat/ledger/` 或全局 `~/.agents/straw-hat/ledger/`） | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task`（每日 13:00） |
-| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`（每日 13:30）；方案辩论: `delegate_task` (`review`, `plan`) |
+| **罗宾（Robin）** | [`crew/robin.md`](crew/robin.md) | 考古学家 / 只读深度架构规划、可并行拆解与定向历史蒸馏（Depth 2） | `delegate_task` (`design`, `plan`，支持多实例自由并行) |
+| **甚平（Jinbe）** | [`crew/jinbe.md`](crew/jinbe.md) | 舵手 / 只读 Code Review + 每日航海日志（三级归档：单仓/工作区 `.agents/straw-hat/ledger/` 或全局 `~/.agents/straw-hat/ledger/`） | Review: `delegate_task` (`review`, `plan`，支持多实例自由并行)；日志: `schedule_task`（每日 13:00） |
+| **乌索普（Usopp）** | [`crew/usopp.md`](crew/usopp.md) | 狙击手 / 只读效能审计（**直报用户**）+ 跨厂商方案辩论（**向娜美交付**） | 审计: `schedule_task`（每日 13:30）；方案辩论: `delegate_task` (`review`, `plan`，支持多实例自由并行) |
 | **乔巴（Chopper）** | [`crew/chopper.md`](crew/chopper.md) | 船医 / 娜美忙时临时接单 + 纯辅助只读特例（状态卡/交接卡、按需异步整理，不占并发名额） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时（娜美 `working`）/状态卡特例: `mode: "wait"`, `timeoutMs: 12000` |
 | **布鲁克（Brook）** | [`crew/brook.md`](crew/brook.md) | 音乐家 / 英文教练（纠错、润色/翻译、Why 与 `[BROOK_HANDOFF]` 直传娜美，Depth 1 独立辅助例外，不占并发名额） | 主线程直派 `delegate_task` (`mode: "async"`, `interactionMode: "default"`)；含业务指令时布鲁克 `t3_thread_send(namiThreadId, mode: "auto")` 直传娜美 |
 

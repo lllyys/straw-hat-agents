@@ -16,9 +16,9 @@
 | **娜美（Nami）** | [nami.md](~/.agents/straw-hat/crew/nami.md) | 航海士 / Depth 1 总调度与唯一业务入口 | `delegate_task` (`mode: "async"`, `interactionMode: "inherit"`，单例 ≤ 1) |
 | **索隆（Zoro）** | [zoro.md](~/.agents/straw-hat/crew/zoro.md) | 剑士 / 攻坚与快速实现 | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
 | **山治（Sanji）** | [sanji.md](~/.agents/straw-hat/crew/sanji.md) | 厨师 / 并行开发、重构与测试 | `delegate_task` (`implementation`, `worktree`, `default`，可多实例编组) |
-| **罗宾（Robin）** | [robin.md](~/.agents/straw-hat/crew/robin.md) | 考古学家 / 深度架构与规划 | `delegate_task` (`design`, `plan`) |
-| **甚平（Jinbe）** | [jinbe.md](~/.agents/straw-hat/crew/jinbe.md) | 舵手 / Code Review + 每日日志 | Review: `delegate_task` (`review`, `plan`)；日志: `schedule_task` (每日 13:00) |
-| **乌索普（Usopp）** | [usopp.md](~/.agents/straw-hat/crew/usopp.md) | 狙击手 / 效能审计（直报 mr.0）+ 方案辩论 | 审计: `schedule_task` (每日 13:30)；方案辩论: `delegate_task` (`review`, `plan`) |
+| **罗宾（Robin）** | [robin.md](~/.agents/straw-hat/crew/robin.md) | 考古学家 / 深度架构与规划 | `delegate_task` (`design`, `plan`，支持多实例自由并行) |
+| **甚平（Jinbe）** | [jinbe.md](~/.agents/straw-hat/crew/jinbe.md) | 舵手 / Code Review + 每日日志 | Review: `delegate_task` (`review`, `plan`，支持多实例自由并行)；日志: `schedule_task` (每日 13:00) |
+| **乌索普（Usopp）** | [usopp.md](~/.agents/straw-hat/crew/usopp.md) | 狙击手 / 效能审计（直报 mr.0）+ 方案辩论 | 审计: `schedule_task` (每日 13:30)；方案辩论: `delegate_task` (`review`, `plan`，支持多实例自由并行) |
 | **乔巴（Chopper）** | [chopper.md](~/.agents/straw-hat/crew/chopper.md) | 船医 / 娜美忙时临时接单 + 纯辅助只读特例（状态卡/交接卡、按需异步整理） | 常规按需异步: `delegate_task` (`research`, `plan`, `mode: "async"`)；忙时（娜美 `working`）/状态卡特例: `mode: "wait"`, `timeoutMs: 12000`（不占并发名额） |
 | **布鲁克（Brook）** | [brook.md](~/.agents/straw-hat/crew/brook.md) | 音乐家 / 英文教练（纠错、润色/翻译、Why 与 `[BROOK_HANDOFF]` 直传娜美，Depth 1 独立辅助例外，不占并发名额） | 主线程直派 `delegate_task` (`mode: "async"`, `interactionMode: "default"`)；含业务指令时布鲁克 `t3_thread_send(namiThreadId, mode: "auto")` 直传娜美 |
 
@@ -34,7 +34,7 @@
 
 - **防手滑护栏**：主线程维护当前工作区白名单前，若处于 `Plan` 模式须先提示切回 `Default`，写完恢复。
 - **主线程全量路由规则、娜美空闲派发与标准转达口径**：**布鲁克触发规则优先于常规业务路由**——凡命中自然语言英文/中英混杂或 `@brook` / `brook` 点名的消息，主线程**仅派布鲁克**（若消息含业务指令且尚无娜美实例，仅预建待命娜美，**严禁同时将业务原文投递给娜美或乔巴**）。未命中布鲁克触发规则的用户业务请求严格按娜美状态路由——**娜美空闲（无活跃实例）或处于 `waiting_for_children` 时均视为可接单，一律走娜美**；**仅娜美自身处于 `working` 时算在忙，走乔巴临时接单**。娜美空闲时，主线程以 `mode: "async"` + `interactionMode: "inherit"` 派发娜美（单例 ≤ 1；主线程处于 `Plan` 模式时，须先提示 mr.0 切回 `Default` 才能派发编码任务），并必须在 `task` 中传入 `mainThreadId`（供娜美回传 `[NAMI_PROGRESS]` 与增量读取），同时显式授权其调用 `delegate_task` 派发 Depth 2 业务船员、严禁 Depth 2 船员继续派发任务。**Depth 0 接单派发（含唤醒）娜美时，向 mr.0 的回执必须附带 Depth 1 娜美线程链接（防主线程越位直扮）**。主线程转达 mr.0 的合入/推送/同步/核查指令时，严禁改写为诱导娜美亲自下场的动作祈使句，须附「请派发对应 Depth 2 船员执行」路由约束。
-- **娜美 T3 工具白名单**：合法调度工具仅限 `orchestrator_capabilities`、`delegate_task`、`task_status`、`task_cancel`、`tool_search`、`tool_call`、`t3_thread_list`、`t3_thread_read`、`t3_thread_send`、`t3_thread_wait`、`t3_pending_request` 及已授权的定时任务管理/环境识别（`acp-mcp-call` 仅限桥接上述合法操作）；`read_file` 仅限 `{nami.md, models.local.md, models.md}` 及**宿主工具明确返回、与本人派发任务关联的完整回执文件**（禁搜目录、禁读正文引用的业务文件）；严禁调用任何终端命令、文件写入或项目搜索工具。注：该 Markdown 白名单属行为约束而非宿主级硬沙箱。
+- **娜美 T3 工具白名单**：合法调度工具仅限 `orchestrator_capabilities`、`delegate_task`、`task_status`、`task_cancel`、`tool_search`、`tool_call`、`t3_thread_list`、`t3_thread_read`、`t3_thread_send`、`t3_thread_wait`、`t3_pending_request` 及已授权的定时任务管理/环境识别（`acp-mcp-call` 仅限桥接上述合法操作）；`read_file` 仅限 `{nami.md, models.local.md, models.md}`、当前工作区 `.agents/straw-hat/memory.md`（限定开机/首轮接单仅读 1 次，严禁顺着条目内 `file://` 或 `t3-thread://` 链接自行深挖业务文件或历史会话）及**宿主工具明确返回、与本人派发任务关联的完整回执文件**（禁搜目录、禁读正文引用的业务文件）；严禁调用任何终端命令、文件写入或项目搜索工具。注：该 Markdown 白名单属行为约束而非宿主级硬沙箱。
 - **娜美 `waiting_for_children` 唤醒与定点取消**：娜美处于 `waiting_for_children` 状态时视为可接单，主线程直接通过 `t3_thread_send(娜美, mode: "auto")` 唤醒等待中的娜美承接新请求、继续派发任务或执行定点 `task_cancel`（严禁因娜美处于 `waiting_for_children` 而改走乔巴接单）；**严禁用取消娜美代替定点取消**（防级联误杀其他健康船员），取消回执必须区分「已发送」与「已停止」。
 - **按需异步乔巴与忙时前台特例**：
   - **调用边界收口**：用户业务请求仅在娜美自身处于 `working` 状态时由乔巴临时接单（娜美空闲或 `waiting_for_children` 一律走娜美）；除此之外，仅保留两项纯辅助只读特例可直接调用乔巴：① mr.0 点名查看状态卡/跨会话交接卡；② 多项目切换、长对话整理或疑有上下文冲突时的按需异步整理。
@@ -57,3 +57,8 @@
   - **三级归档**：单仓项目 → 项目根 `.agents/straw-hat/ledger/YYYY-MM-DD.md`；多仓工作区 → 工作区根 `.agents/straw-hat/ledger/YYYY-MM-DD.md`；全局跨工作区 → `~/.agents/straw-hat/ledger/YYYY-MM-DD.md`（单次汇总只写一份，动态识别仓库不写死数量；定时任务用 `default` 模式，仅写该日志）。
   - **定时时序约定**：甚平每日 **13:00** 记账，乌索普每日 **13:30** 审计（审计前须先检查当日日志是否就绪，缺失须显式报告，禁止把缺失判为无事发生）。
   - **多机巡检降级**：优先使用 `t3_environment_links` 等关联环境工具核查多机状态；无关联环境工具时降级为机器清单检查，无法获取标未知，区分不可达/未检查/正常。
+- **跨会话持久化记忆（三级漏斗与唯一串行写口）**：
+  - **单层路径与元数据**：工作区单层热表统一落盘于 `<workspace>/.agents/straw-hat/memory.md`（本地忽略不入业务 Git）；条目必填元数据：`[项目]`、`状态`（`生效`/`待拍板`/`阻塞`/`待复核`）、`来源`（`file://` 或 `t3-thread://`）、`更新时间`（`YYYY-MM-DD`）；软警戒 ≤ 60 行（超限时归并收敛，**严禁以行数为由自动删除有效长期待办**）。
+  - **唯一串行写口与双触发**：由娜美统一串行派发索隆/山治维护（`isolation: "shared"` 串行 ≤ 1，执行「写前重读 → 增量覆写 → 冲突重试」），覆盖双触发时机：① 代码/文档收尾落盘时热写；② **纯讨论形成关键决策或 mr.0 拍板**时亦须触发轻量记忆更新（纯 `memory.md` 更新免走甚平 Code Review）。
+  - **三级按需检索漏斗与防污染**：按「L1 工作区热表 → L2 常规代码/文档 → L3 历史会话」按需收敛；严禁写入报错流水、废案、密钥或凭据；严禁主线程与娜美直读 L3 历史会话；仅当 L1 + L2 均存在信息缺口时，由娜美派一次性只读**罗宾**（`interactionMode: "plan"`）在独立沙箱按项目 + 关键词调用 `t3_thread_read(view: "messages")` 蒸馏 ≤ 10 行干净结论摘要后即焚。
+  - **巡检、交接与 14 天防误删**：甚平 13:00 仅写单份 `ledger/YYYY-MM-DD.md`，只读比对 `memory.md` 输出「记忆遗漏与过期（>14 天待复核）候选」（**绝不争写 `memory.md`**）；超过 14 天未更新仅标 `待复核` 不自动删除；乔巴生成跨会话交接卡时只读融合 `memory.md`；乌索普 13:30 效能审计顺带只读抽检 `memory.md`。
