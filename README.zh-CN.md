@@ -14,8 +14,11 @@ git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
 # 请以实体目录拷贝（避免使用软链）
 mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/straw-hat-setup
 cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup
+```
 
-# 或在任意项目中手动启用
+或在任意项目中手动启用（若已有 `AGENTS.md` 请先备份）：
+
+```bash
 cp ~/.agents/straw-hat/AGENTS.template.md ./AGENTS.md
 ```
 
@@ -37,7 +40,7 @@ cp ~/.agents/straw-hat/AGENTS.template.md ./AGENTS.md
 ## 运行机制
 
 - **三层路由（`Max Depth = 2`）**：主线程将业务路由给 **娜美**（`Depth 1`），由其派发底层船员（`Depth 2`）；**乔巴** 与 **布鲁克** 分别承担辅助整理与英文辅导。
-- **安全并行编码**：多编码实例仅在互斥文件范围或独立 Worktree 中并行推进，共享文件严格串行。
+- **安全并行编码**：同仓并行编码须同时满足独立 Worktree 与互斥文件归属，共享文件严格串行。
 - **跨厂商交叉验证**：**甚平** 审查每次代码交付与集成分支，**乌索普** 在拍板前对 **罗宾** 的重大方案进行交叉辩论。
 - **轻量持久化记忆**：每个工作区维护本地热表 `.agents/straw-hat/memory.md`，由娜美统一串行派船员维护。
 - **使用建议**：讨论与规划阶段将主线程保持在 `Plan` 模式，派发编码或修改文件前再切回 `Default` 模式。

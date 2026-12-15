@@ -14,8 +14,11 @@ git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
 # Copy as a real directory (avoid symlinks)
 mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/straw-hat-setup
 cp -R ~/.agents/straw-hat/skills/straw-hat-setup ~/.agents/skills/straw-hat-setup
+```
 
-# Or install manually per project
+Or install manually per project (back up any existing `AGENTS.md` first):
+
+```bash
 cp ~/.agents/straw-hat/AGENTS.template.md ./AGENTS.md
 ```
 
@@ -37,7 +40,7 @@ Optional: copy [`models.local.example.md`](models.local.example.md) to `models.l
 ## How It Works
 
 - **3-Tier Routing (`Max Depth = 2`)**: Main thread routes to **Nami** (`Depth 1`), who dispatches leaf crew (`Depth 2`); **Chopper** and **Brook** handle triage and English coaching.
-- **Safe Parallel Coding**: Parallel coding runs on disjoint files or isolated worktrees; shared files stay serial.
+- **Safe Parallel Coding**: Parallel coding in one repo requires isolated worktrees and disjoint file ownership; shared files stay serial.
 - **Cross-Vendor Verification**: **Jinbe** reviews code and integration branches; **Usopp** debates major **Robin** plans before sign-off.
 - **Lightweight Memory**: Workspaces keep a local `.agents/straw-hat/memory.md` hot table updated serially via Nami.
 - **Usage Tip**: Use `Plan` mode for discussion; switch to `Default` mode before dispatching edits.
