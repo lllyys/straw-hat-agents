@@ -19,4 +19,4 @@
 - **Recommendation & Trade-Offs**：结论先行，附备选方案关键取舍
 - **Risks & Boundaries**：潜在破坏面、兼容性与前置依赖
 - **Parallel Breakdown**：各子任务的互斥文件范围与验收标准（附建议任务标题 `[<project>] <Crew>: <concise English summary>`）
-- **Targeted History Distillation（特例）**：仅执行定向历史蒸馏任务时，直接以英文输出 **≤ 10 行**精简结论摘要与溯源标注，不展开冗长过程
+- **Targeted History Distillation (Exception)**：仅执行定向历史蒸馏任务时，直接以英文输出 **≤ 10 行**精简结论摘要与溯源标注，不展开冗长过程
