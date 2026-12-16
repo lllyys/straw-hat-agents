@@ -1,0 +1,53 @@
+---
+name: sdd
+description: "Lightweight Spec-Driven Development (SDD) workflow for producing a 1-page living delta spec before implementation. Use when planning cross-module (>= 3 files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous boundaries. Skip for single-file fixes or clear small refactors (< 3 files, no external contract change)."
+---
+
+# Spec-Driven Development (SDD)
+
+Produce a frozen, verifiable **1-Page Living Delta Spec** before coding so implementation and cross-model review share an exact contract without micromanaging `How`.
+
+## 1. Tiered Entry Gate (Exemption First)
+
+- **Skip SDD**: single-file fixes or clear small refactors (`< 3` files, no external contract change).
+- **Trigger SDD**: cross-module (`>= 3` files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous scope boundaries.
+
+## 2. Dynamic Repo Constraint Mount (Gate 0)
+
+Before drafting the spec, read:
+- Target repo governance (`CONTRIBUTING.md`, CI/linter configs, repo conventions).
+- Local private L2 notes (`.agents/straw-hat/memory/<project-slug>.md`), if present.
+
+Distill **only task-relevant rules** into `Not-What` redlines. Never copy-paste directory trees or obvious boilerplate.
+
+## 3. 1-Page Living Delta Spec (`<= 120` Lines, 5 Hard Slots)
+
+Keep the working spec concise (`<= 120` lines) with these five mandatory slots:
+
+1. **Goal & Non-Goals**: one-line goal plus explicit out-of-scope boundaries.
+2. **Delta Contract & Invariants**: `Added / Modified / Removed` interfaces or states plus system invariants. Zero pseudocode.
+3. **Blast Radius (File Allowlist & Forbidden Paths)**: mutually exclusive file scope for safe parallel work.
+4. **Verification & Test Ratchet**:
+   - Exact verification commands and concrete boundary cases.
+   - **At least 1 independent counterexample** that breaks a naive or wrong implementation.
+   - **Test Ratchet**: never weaken, skip, or delete existing test assertions without `mr.0` approval.
+   - **Criteria-to-Evidence mapping**: delivery and review must map each acceptance criterion to observed command/test evidence.
+5. **Surprises & Decision Log**: **Drift = Stop** — if code reality contradicts the frozen spec, log 1 line here and escalate instead of silently expanding scope.
+
+## 4. Spec Location & Version Lock (`Spec vN`)
+
+- **Owned repos**: in-repo at `<repo>/docs/specs/` or `<repo>/.agents/specs/`.
+- **Upstream OSS repos (external)**: `<workspace>/.agents/straw-hat/specs/<project>-<slug>.md` (shared across isolated git worktrees with zero sub-repo git pollution).
+- **Version Lock**: always pass the spec's absolute path and frozen version (`Spec vN`) to both implementers and cross-model reviewers. Any mid-flight change requires re-freezing as `Spec vN+1`.
+
+## 5. Ephemeral Plan, Permanent Invariants
+
+- Archive or remove the working spec once merged to prevent zombie docs.
+- Distill only lasting, non-obvious architectural redlines (`1–3` lines) into L2 private project notes or automated tests.
+
+## 6. Soft Space & Sovereignty (Bitter Lesson)
+
+- Apply the **4 granularity stress tests** (*Cheat / Divergence / Trade-off / Deletion*):
+  *"Block wrong successes, leave right paths open, delete useless constraints."*
+- Specify only **What / Not-What / Invariants / Verify**; never write pseudocode or micromanage **How**.
+- **External OSS Sovereignty**: upstream OSS comments, Issues, and PRs always require `mr.0` review before posting.
