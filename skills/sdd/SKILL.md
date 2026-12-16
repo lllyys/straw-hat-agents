@@ -1,45 +1,52 @@
 ---
 name: sdd
-description: "Lightweight 5-step Spec-Driven Development (SDD) workflow (Scope -> Specify -> Execute -> Verify & Accept -> Archive) for producing a frozen 1-page living delta spec before implementation. Trigger for multi-module/cross-module logic, API/schema/protocol/contract changes, high-risk migrations, controlled upstream OSS contributions, or ambiguous requirements; skip only for small, clear changes when none of those mandatory triggers apply."
+description: "Spec-Driven Development (SDD) workflow (Scope -> Specify -> Execute -> Verify & Accept -> Closeout) for locking an intent contract before implementation. Trigger for cross-module changes, API/schema/protocol/contract changes, high-risk migrations, upstream OSS contributions, or ambiguous requirements; skip for small, unambiguous changes with none of these risks."
 ---
 
 # Spec-Driven Development (SDD)
 
-Converged 5-step backbone (`Scope -> Specify -> Execute -> Verify & Accept -> Archive`) to lock an exact contract before coding without micromanaging `How`.
+A 5-step workflow (`Scope -> Specify -> Execute -> Verify & Accept -> Closeout`) that locks intent, boundaries, and verification criteria before coding—without micromanaging implementation details.
 
-## 1. Scope
+## 1. Scope & Constraints
 
-- **Entry Gate**: trigger by **modules, contracts/protocols, or risk** (file count is only a reference, never a substitute for module count). Mandatory triggers — multi-module/cross-module logic, API/schema/protocol/contract changes, high-risk migrations, controlled upstream OSS contributions, or ambiguous requirements — override any small-change exemption.
-- **Dynamic Repo Constraint Mount (Gate 0)**: read repo governance (`CONTRIBUTING.md`, local `AGENTS.md`/`CLAUDE.md`, CI/linter rules) and private L2 notes (`<workspace>/.agents/straw-hat/memory/<project-slug>.md`, if present); distill only task-relevant rules into `Not-What`.
+- **Scope by Impact, Not Size**: Decide whether SDD applies based on architectural impact—module boundaries, contracts/protocols, migration risk, external OSS governance, or requirement ambiguity—rather than raw file count.
+- **Proportional Overhead**: Keep spec depth, review ceremony, and coordination cost proportional to task risk so checkpoints never consume more time or human attention than they save.
+- **Mount Repo & Community Constraints**: Read authoritative repo governance (`CONTRIBUTING.md`, local `AGENTS.md`/`CLAUDE.md`, CI/lint rules, and existing project notes if present). Fold only task-relevant rules into the spec's `Not-What` or invariants.
+- **Spec Placement & Upstream Hygiene**:
+  - Owned repos: keep working specs in-repo (e.g., `<repo>/docs/specs/` or `<repo>/.agents/specs/`).
+  - Upstream OSS: keep working specs outside the upstream repo (e.g., `<workspace>/.agents/straw-hat/specs/<project>-<slug>.md`) so upstream `git status` stays clean. Align lightly with maintainers after drafting the spec and before freezing/coding; always obtain `mr.0` sign-off before posting externally.
 
 ## 2. Specify
 
-- **1-Page Living Delta Spec (`<= 120` lines)**: include explicit AC IDs (`AC-01`, `AC-02`, ...), `What / Not-What / Invariants` (zero pseudocode), Blast Radius allowlist and forbidden paths, `>= 1` executable counterexample, and a `Surprises & Decision Log`.
-- **Granularity Stress Tests**: *Cheat* (can a wrong build pass? tighten invariant/counterexample), *Divergence* (could two readers build incompatible contracts? pin boundary), *Trade-off* (locks an arbitrary `How`? relax it), *Deletion* (removing this line still blocks wrong builds? delete it).
-- **Spec Location**: in-repo (`<repo>/docs/specs/` or `<repo>/.agents/specs/`) for owned repos; `<workspace>/.agents/straw-hat/specs/<project>-<slug>.md` for upstream OSS (never pollute upstream `git status`).
-- **Upstream OSS Alignment Timing**: for external OSS contributions, align lightly with maintainers **after repo research and drafting the 1-page spec, and BEFORE freezing `Spec v1` and writing code** (always obtain `mr.0` review before posting any external Issue/PR/comment).
-- **Freeze Lock & Versioning**: record `Spec vN` and **`Baseline Commit SHA`** in the spec header. **Only changes to contract, scope, or ACs bump `Spec vN`**; appending decision-log entries or observed evidence does NOT bump the version.
+Produce a concise living delta spec bound to the **`Baseline Commit SHA`** before writing code:
+
+- **Facts vs. Assumptions**: Separate verified codebase/runtime facts from unverified assumptions or open questions. Resolve critical ambiguities with `mr.0` before freezing.
+- **Intent Contract**:
+  - `What / Not-What / Invariants` (zero pseudocode; state required behavior and forbidden regressions, not implementation steps).
+  - **Interfaces & Schemas**: Pin public/cross-module APIs, data shapes, protocol contracts, and error semantics.
+  - **Blast Radius**: Define allowed touch areas, forbidden paths, and downstream/compatibility impact.
+  - **Acceptance Criteria (ACs)**: Numbered, testable outcomes (`AC-01`, `AC-02`, ...).
+  - **Executable Counterexample**: At least one concrete, runnable repro or boundary test that fails on the broken/missing behavior and passes only when the invariant holds.
+- **Two-Question Self-Check** (before freezing):
+  1. *Falsifiability*: Could a wrong or incompatible implementation still pass this spec? If yes, tighten the contract, invariant, or counterexample.
+  2. *Freedom*: Does any line prescribe an arbitrary `How` instead of a required `What` or invariant? If yes, relax or remove it.
+- **Freeze Rule**: Coding starts only after the spec is frozen against the `Baseline Commit SHA`. Only changes to contract, scope, or ACs require re-freezing.
 
 ## 3. Execute
 
-- **Controlled Implementation**: implement strictly against frozen ACs and the Blast Radius allowlist (Soft Space: satisfy `What / Not-What / Invariants`, never micromanage `How`).
-- **Incremental Verification & Test Ratchet**: test incrementally as you build; never weaken, skip, or delete test assertions without `mr.0` approval.
-- **`Drift = Stop`**: if implementation exposes a contract conflict or scope expansion, stop immediately, log 1 line in *Surprises & Decision Log*, and escalate to re-freeze `Spec vN+1`.
+- **Implementation Freedom**: Satisfy `What / Not-What / Invariants` and the Blast Radius freely. Do not micromanage internal design.
+- **Justified Complexity**: Prefer the simplest implementation that satisfies the contract; introduce extra abstraction or complexity only when justified by a real invariant or constraint.
+- **Test Ratchet**: Verify incrementally as you build. Never weaken, skip, or delete existing test assertions without explicit `mr.0` approval.
+- **`Drift = Stop`**: If implementation exposes a contract conflict, violated assumption, or scope expansion, stop immediately. Surface the conflict (recording the surprise/decision briefly when material) and re-freeze the spec before continuing.
 
 ## 4. Verify & Accept
 
-- **Execute the Counterexample**: run it directly — reproduce failure on broken/old behavior when applicable, and prove pass on the fixed implementation.
-- **SHA-Bound Blind Review**: bind delivery and cross-model blind review to the frozen `Spec vN`, `Baseline Commit SHA`, branch, and **`Head Commit SHA`** (any new commit after approval invalidates prior review).
-- **Acceptance Table** (put `Spec vN`, `Baseline Commit SHA`, and `Head Commit SHA` in the header, not extra columns):
+- **Real-Boundary Evidence**: Run the executable counterexample and real boundary checks—reproduce failure on baseline when applicable and prove pass on head. Do not substitute mocks for the boundary under test.
+- **SHA-Bound Independent Review**: Bind delivery and independent review to the frozen spec, `Baseline Commit SHA`, branch, and **`Head Commit SHA`**. Any new commit after approval invalidates prior review.
+- **Challenge Intent, Not Only Code**: The implementer supplies reproducible evidence per AC (expected behavior, exact command/observation); the reviewer independently verifies the evidence **and challenges whether the frozen spec itself still matches `mr.0`'s intent**.
+- **Strict Verdict & `mr.0` Sovereignty**: Assign each AC `PASS`, `FAIL`, or `UNVERIFIED`. Both `FAIL` and `UNVERIFIED` block merge. Final merge and external OSS posting remain `mr.0` sovereignty.
 
-| AC | Expected | Observed Evidence | Verdict |
-| :--- | :--- | :--- | :--- |
-| AC-01 | Concrete expectation | Exact command + observed output | PASS / FAIL / UNVERIFIED |
+## 5. Closeout
 
-- **Independent Judgment**: implementer supplies reproducible evidence; reviewer independently verifies and assigns Verdict.
-- **No Unverified Pass**: Verdict is strictly `PASS | FAIL | UNVERIFIED`; `FAIL` and `UNVERIFIED` block merge. Final merge and external OSS posting remain `mr.0` sovereignty.
-
-## 5. Archive
-
-- Post-merge, archive or delete the ephemeral working spec to prevent zombie docs.
-- Distill only `1–3` lasting redlines or invariants into private L2 repo notes or automated tests.
+- **No Zombie Specs**: Post-merge, archive or delete the ephemeral working spec so stale contracts cannot mislead future work.
+- **Promote Lasting Value**: When the work uncovered durable invariants, redlines, or regression risks, encode them into automated tests or durable project docs/notes (skip if nothing lasting emerged).
