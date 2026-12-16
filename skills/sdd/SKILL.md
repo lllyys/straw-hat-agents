@@ -1,16 +1,16 @@
 ---
 name: sdd
-description: "Lightweight Spec-Driven Development (SDD) workflow for producing a 1-page living delta spec before implementation. Use when planning cross-module (>= 3 files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous boundaries. Skip for single-file fixes or clear small refactors (< 3 files, no external contract change)."
+description: "Lightweight Spec-Driven Development (SDD) workflow for producing a 1-page living delta spec before implementation. Trigger for cross-module (>= 3 files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous boundaries. Skip for single-file fixes or clear small refactors (< 3 files) only when none of those mandatory triggers apply."
 ---
 
 # Spec-Driven Development (SDD)
 
 Produce a frozen, verifiable **1-Page Living Delta Spec** before coding so implementation and cross-model review share an exact contract without micromanaging `How`.
 
-## 1. Tiered Entry Gate (Exemption First)
+## 1. Tiered Entry Gate
 
-- **Skip SDD**: single-file fixes or clear small refactors (`< 3` files, no external contract change).
-- **Trigger SDD**: cross-module (`>= 3` files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous scope boundaries.
+- **Mandatory Triggers** (override exemptions): cross-module (`>= 3` files) changes, protocol/data-contract changes, controlled upstream OSS contributions, or ambiguous scope boundaries.
+- **Skip SDD**: single-file fixes or clear small refactors (`< 3` files) **only when none of the mandatory triggers apply** (e.g., never skip a single-file protocol/contract change or controlled upstream OSS contribution).
 
 ## 2. Dynamic Repo Constraint Mount (Gate 0)
 
@@ -47,7 +47,10 @@ Keep the working spec concise (`<= 120` lines) with these five mandatory slots:
 
 ## 6. Soft Space & Sovereignty (Bitter Lesson)
 
-- Apply the **4 granularity stress tests** (*Cheat / Divergence / Trade-off / Deletion*):
-  *"Block wrong successes, leave right paths open, delete useless constraints."*
+- Apply the **4 granularity stress tests** (*"Block wrong successes, leave right paths open, delete useless constraints."*):
+  - **Cheat**: Can a wrong implementation still pass every check? (If yes, tighten the invariant or add a counterexample.)
+  - **Divergence**: Could two engineers read this spec and build incompatible contracts? (If yes, pin the boundary.)
+  - **Trade-off**: Does this line lock in an arbitrary `How` instead of a real requirement? (If yes, relax it.)
+  - **Deletion**: If this line is deleted, could a wrong implementation suddenly pass? (If no, delete it.)
 - Specify only **What / Not-What / Invariants / Verify**; never write pseudocode or micromanage **How**.
 - **External OSS Sovereignty**: upstream OSS comments, Issues, and PRs always require `mr.0` review before posting.
