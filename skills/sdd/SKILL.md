@@ -39,6 +39,7 @@ Keep the working spec concise (`<= 120` lines) with these five mandatory slots:
 - **Owned repos**: in-repo at `<repo>/docs/specs/` or `<repo>/.agents/specs/`.
 - **Upstream OSS repos (external)**: `<workspace>/.agents/straw-hat/specs/<project>-<slug>.md` (shared across isolated git worktrees with zero sub-repo git pollution).
 - **Version Lock**: always pass the spec's absolute path and frozen version (`Spec vN`) to both implementers and cross-model reviewers. Any mid-flight change requires re-freezing as `Spec vN+1`.
+- **Commit SHA Binding**: record **`Baseline Commit SHA`** in the frozen spec header (preventing stale-snapshot analysis and baseline drift), and bind delivery plus cross-model blind review to the branch and **`Head Commit SHA`** (any new commit after approval invalidates the review and requires re-review).
 
 ## 5. Ephemeral Plan, Permanent Invariants
 
@@ -54,3 +55,4 @@ Keep the working spec concise (`<= 120` lines) with these five mandatory slots:
   - **Deletion**: If this line is deleted, could a wrong implementation suddenly pass? (If no, delete it.)
 - Specify only **What / Not-What / Invariants / Verify**; never write pseudocode or micromanage **How**.
 - **External OSS Sovereignty**: upstream OSS comments, Issues, and PRs always require `mr.0` review before posting.
+- **Upstream OSS Alignment Timing**: for external OSS contributions, align lightly with maintainers **after repo research and drafting the 1-page spec, and BEFORE freezing `Spec v1` and writing code** — bringing code-backed specific questions and a recommended direction (while still requiring `mr.0` review before posting any external Issue/PR/comment).
