@@ -13,9 +13,9 @@
 | **甚平（Jinbe）** | 每日航海日志 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 定时记账，ETL 增量账本与审计索引 |
 | **乌索普（Usopp）** | 效能审计 | `codex` | `gpt-6.3-astra` | `reasoningEffort: "medium"` | **强制跨厂商**，独立提反对意见 |
 | **乔巴（Chopper）** | 上下文状态卡 | `antigravity` | `gemini-4-neon` | `thought_level: "low"` | 极速轻量，按需异步/忙时前台，不占并发名额 |
-| **布鲁克（Brook）** | 英文教练 / 润色翻译纠错与直传 | `antigravity` | `gemini-4-hydrogen` | `thought_level: "low"` | 英文教练 / 润色翻译纠错与直传（不占并发名额） |
+| **布鲁克（Brook）** | 英文教练 / 润色翻译纠错与直传 | `antigravity` | `gemini-helium` | — | 英文教练 / 润色翻译纠错与直传（不占并发名额） |
 
 ## Depth 0 主线程轻快模型推荐（仅供参考）
 
-- 建议 Depth 0 主线程（极轻中继底座 / Router）优先挂载低思考档位轻快模型，例如 `antigravity` 下的 `gemini-4-neon`（`thought_level: "low"`），极简中继场景可选 `gemini-4-hydrogen`（`thought_level: "low"`）。
+- 建议 Depth 0 主线程（极轻中继底座 / Router）优先挂载低思考档位轻快模型，例如 `antigravity` 下的 `gemini-4-neon`（`thought_level: "low"`），极简中继场景可选 `gemini-helium`。
 - 以上建议**仅供参考选择，不擅自切换运行配置**，实际主线程模型始终由 mr.0 在会话中自行选定。
