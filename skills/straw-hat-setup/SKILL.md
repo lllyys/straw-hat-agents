@@ -23,7 +23,7 @@ description: "一键为当前项目安装草帽一伙（Straw Hat Crew）AI 团�
 ## 分支一：当前项目未安装草帽一伙
 
 1. **检查全局模板**
-   检查 `~/.agents/straw-hat/AGENTS.template.md` 是否存在。若不存在，停止并提示用户先克隆全局仓库：
+   检查 `~/.agents/straw-hat/AGENTS.template.md` 是否存在（该模板由 `AGENTS.core.md` + `adapters/t3-code.md` 经 `./scripts/compose-agents.sh --write` 合成；安装流程保持直接复制该合成产物，100% 向后兼容）。若不存在，停止并提示用户先克隆全局仓库：
    ```bash
    git clone https://github.com/lllyys/straw-hat-agents.git ~/.agents/straw-hat
    ```

@@ -39,7 +39,8 @@ cp ~/.agents/straw-hat/AGENTS.template.md ./AGENTS.md
 
 ## 运行机制
 
-- **三层路由（`Max Depth = 2`）**：主线程将业务路由给 **娜美**（`Depth 1`），由其派发底层船员（`Depth 2`）；**乔巴** 与 **布鲁克** 分别承担辅助整理与英文辅导。
+- **三层路由（`Max Depth = 2`）**：主线程将业务路由给 **娜美**（`Depth 1`），由其派发底层船员（`Depth 2`）；**乔巴** 承担娜美忙时非阻塞并行接单与状态/交接卡，**布鲁克** 承担英文辅导并直传娜美。
+- **分层规范架构**：平台无关的团队总纲沉淀于 [`AGENTS.core.md`](AGENTS.core.md) 与 `crew/*.md`，T3 Code 运行时调度适配沉淀于 [`adapters/t3-code.md`](adapters/t3-code.md)；通过 `./scripts/compose-agents.sh --write`（及 `--check` 校验）确定性合成 [`AGENTS.template.md`](AGENTS.template.md)。
 - **安全并行编码**：同仓并行编码须同时满足独立 Worktree 与互斥文件归属，共享文件严格串行。
 - **跨厂商交叉验证**：**甚平** 审查每次代码交付与集成分支，**乌索普** 在拍板前对 **罗宾** 的重大方案进行交叉辩论。
 - **轻量持久化记忆**：每个工作区维护本地热表 `.agents/straw-hat/memory.md`，由娜美统一串行派船员维护。
@@ -47,5 +48,5 @@ cp ~/.agents/straw-hat/AGENTS.template.md ./AGENTS.md
 
 ## 文档与协议
 
-- [团队总纲模板](AGENTS.template.md) · [模型路由配置](models.md) · [安装与配置 Skill](skills/straw-hat-setup/SKILL.md)
+- [平台无关总纲](AGENTS.core.md) · [T3 Code 适配层](adapters/t3-code.md) · [合成模板](AGENTS.template.md) · [模型路由配置](models.md) · [安装与配置 Skill](skills/straw-hat-setup/SKILL.md)
 - 开源协议：[MIT](LICENSE)

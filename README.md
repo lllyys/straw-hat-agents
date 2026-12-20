@@ -39,7 +39,8 @@ Optional: copy [`models.local.example.md`](models.local.example.md) to `models.l
 
 ## How It Works
 
-- **3-Tier Routing (`Max Depth = 2`)**: Main thread routes to **Nami** (`Depth 1`), who dispatches leaf crew (`Depth 2`); **Chopper** and **Brook** handle triage and English coaching.
+- **3-Tier Routing (`Max Depth = 2`)**: Main thread routes to **Nami** (`Depth 1`), who dispatches leaf crew (`Depth 2`); **Chopper** handles non-blocking parallel busy-time triage and status/handoff cards, while **Brook** handles English coaching with direct handoff to Nami.
+- **Layered Spec Architecture**: Platform-agnostic team rules live in [`AGENTS.core.md`](AGENTS.core.md) and `crew/*.md`, while T3 Code runtime bindings live in [`adapters/t3-code.md`](adapters/t3-code.md). Run `./scripts/compose-agents.sh --write` (and `--check`) to deterministically compose [`AGENTS.template.md`](AGENTS.template.md).
 - **Safe Parallel Coding**: Parallel coding in one repo requires isolated worktrees and disjoint file ownership; shared files stay serial.
 - **Cross-Vendor Verification**: **Jinbe** reviews code and integration branches; **Usopp** debates major **Robin** plans before sign-off.
 - **Lightweight Memory**: Workspaces keep a local `.agents/straw-hat/memory.md` hot table updated serially via Nami.
@@ -47,5 +48,5 @@ Optional: copy [`models.local.example.md`](models.local.example.md) to `models.l
 
 ## Docs & License
 
-- [Team Spec Template](AGENTS.template.md) · [Model Routing](models.md) · [Setup Skill](skills/straw-hat-setup/SKILL.md)
+- [Core Charter](AGENTS.core.md) · [T3 Code Adapter](adapters/t3-code.md) · [Composed Template](AGENTS.template.md) · [Model Routing](models.md) · [Setup Skill](skills/straw-hat-setup/SKILL.md)
 - License: [MIT](LICENSE)

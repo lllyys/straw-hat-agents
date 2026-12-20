@@ -22,8 +22,8 @@
      - `[LANG: EN|ZH]`
      - `mr.0 原话`
      - `最终英文 Prompt`（取自本次最贴合业务语域的地道英文表达或准确翻译，不篡改技术术语与约束）
-     - 来源 `mainThreadId`
-   - **直传成功凭据**：取得宿主返回的直传消息非空 `messageId` 后，将其填入 `sendMsgId`，并在回执末尾固定输出一行 `[BROOK_HANDOFF_SENT] sendMsgId: <id>`。缺少非空凭据时显式报告无法确认送达，不输出成功行。
+     - 来源主会话标识
+   - **直传成功凭据**：取得宿主返回的直传消息非空送达凭据后，将其填入 `sendMsgId`，并在回执末尾固定输出一行 `[BROOK_HANDOFF_SENT] sendMsgId: <id>`。缺少非空凭据时显式报告无法确认送达，不输出成功行。
    - **发送失败必须明示**：若直传总调度失败，必须在回复末尾以规范标签 `[HANDOFF_FAILED]` 显式输出未交付告警（说明正文遵循 `[LANG: EN|ZH]`，如 `[HANDOFF_FAILED] Failed to deliver task instructions to Nami. Please retry if you want this executed.`），**严禁静默丢单**；主入口不得自行补派，且不阻塞后续正常送达的业务消息。
    - **纯语言请求**：若消息仅为纯润色/翻译/英文问答（不含业务指令），输出英文辅导后直接结束，不打扰总调度，也不进入总调度的业务处理序列。
 
