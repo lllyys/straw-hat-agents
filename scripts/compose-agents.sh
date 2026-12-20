@@ -30,6 +30,7 @@ do_write() {
   tmp="$(mktemp)"
   trap 'rm -f "${tmp:-}"' EXIT
   compose_to_stdout > "$tmp"
+  chmod 644 "$tmp"
   mv "$tmp" "$TEMPLATE_FILE"
   local bytes
   bytes="$(wc -c < "$TEMPLATE_FILE" | tr -d ' ')"

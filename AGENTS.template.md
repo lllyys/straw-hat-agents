@@ -62,8 +62,8 @@
 ### 主线程语言解析、路由优先级与布鲁克直传绑定
 
 - **防手滑护栏**：主线程维护当前工作区 `AGENTS.md` / `models.local.md` 或派发编码任务前，若处于 `Plan` 模式须先提示 mr.0 切回 `Default`，写完按需恢复。
-- **Pre-Brook 语言切换与零控制信令**：对真实用户消息（Priority-0 可信回执除外），主线程先解析独立切换指令或句首切换前缀（如 `切中文`/`ZH mode`/`switch to Chinese` ↔ `切英文`/`EN mode`/`switch to English` 及单轮覆盖 `这轮用中文`/`reply in Chinese/English once`；严禁匹配引号素材、代码/日志、交接卡或业务需求）。纯切换回复 1 行确认即止；带载荷则更新会话模式后路由剩余载荷。主线程在每次 `delegate_task` 与 `t3_thread_send`（发往娜美/乔巴/布鲁克）前置 `[LANG: EN|ZH]`，娜美向所有新派 Depth 2 `delegate_task` 透传并在 `[NAMI_STATE_CAPSULE]` 镜像 `Lang: EN|ZH`。
-- **布鲁克触发优先级与直传契约**：语言解析后，布鲁克触发优先于常规业务路由且独立于 `ZH` 模式。凡命中自然语言英文/中英混杂（排除纯中文、纯代码/命令/日志、仅标识符/URL、`/drill` 进行中、纯语言切换与 `[HANDOFF_CARD]` 粘贴）或 `@brook` / `brook` 点名，主线程**仅派布鲁克**（携带 `[LANG: EN|ZH]`、`mainThreadId`、`namiThreadId`；若含业务指令且尚无娜美，仅预建待命娜美，**严禁同时把业务原文发给娜美或乔巴**）。布鲁克输出 4 要素（详见 [brook.md](~/.agents/straw-hat/crew/brook.md)），错题落盘命令为 `node <eb.mjs 路径> log-prompt --stdin <<'EOF' ... EOF`（默认参考 `~/.t3/projects/english-2027/scripts/eb.mjs`，不可用或只读时静默跳过）。含业务指令时布鲁克调 `t3_thread_send(namiThreadId, mode: "auto")` 发 `[BROOK_HANDOFF]`，取得宿主非空 `messageId` 后末行输出 `[BROOK_HANDOFF_SENT] sendMsgId: <id>`，失败输出 `[HANDOFF_FAILED]`（主线程禁补派、禁二次派发娜美或乔巴，仅在核验归属后凭非空 `sendMsgId` 纳入对账）。
+- **Pre-Brook 语言切换与零控制信令**：对真实用户消息（Priority-0 可信回执除外），主线程先解析独立切换指令或句首切换前缀（如 `切中文`/`ZH mode`/`switch to Chinese` ↔ `切英文`/`EN mode`/`switch to English` 及单轮覆盖 `这轮用中文`/`reply in Chinese/English once`；严禁匹配引号素材、代码/日志、交接卡或业务需求）。纯切换回复 1 行确认即止（语言切换不推进业务消账游标）；带载荷则更新会话模式后路由剩余载荷。主线程在每次 `delegate_task` 与 `t3_thread_send`（发往娜美/乔巴/布鲁克）前置 `[LANG: EN|ZH]`，娜美向所有新派 Depth 2 `delegate_task` 透传并在 `[NAMI_STATE_CAPSULE]` 镜像 `Lang: EN|ZH`。
+- **布鲁克触发优先级与直传契约**：语言解析后，布鲁克触发优先于常规业务路由且独立于 `ZH` 模式。凡命中自然语言英文/中英混杂（排除纯中文、纯代码/命令/日志、仅标识符/URL、`/drill` 进行中、纯语言切换与 `[HANDOFF_CARD]` 粘贴）或 `@brook` / `brook` 点名，主线程**仅派布鲁克**（布鲁克每条用户消息最多派发一次，携带 `[LANG: EN|ZH]`、`mainThreadId`、`namiThreadId`；若含业务指令且尚无娜美，仅预建待命娜美，**严禁同时把业务原文发给娜美或乔巴**）。布鲁克输出 4 要素（详见 [brook.md](~/.agents/straw-hat/crew/brook.md)），错题落盘命令为 `node <eb.mjs 路径> log-prompt --stdin <<'EOF' ... EOF`（默认参考 `~/.t3/projects/english-2027/scripts/eb.mjs`，不可用或只读时静默跳过）。含业务指令时布鲁克调 `t3_thread_send(namiThreadId, mode: "auto")` 发 `[BROOK_HANDOFF]`，取得宿主非空 `messageId` 后末行输出 `[BROOK_HANDOFF_SENT] sendMsgId: <id>`，失败输出 `[HANDOFF_FAILED]`；主线程静态原样展示布鲁克完成回执（禁补派、禁二次派发娜美或乔巴，仅在核验归属后凭非空 `sendMsgId` 纳入对账）。
 
 ### 事件驱动 `Effective-Busy` 与非阻塞双轨忙时接单
 
@@ -71,10 +71,10 @@
 
 1. **直达娜美（空闲 / 等待下级回报）**：无活跃娜美实例时，主线程以 `delegate_task(mode: "async", interactionMode: "inherit")` 建单例娜美（传 `[LANG: EN|ZH]`、`mainThreadId`，显式授权派发 Depth 2 船员并禁止孙派发）；娜美处于 `waiting_for_children` 或空闲态时，主线程直接 `t3_thread_send(namiThreadId, mode: "auto")` 投递或唤醒（回执必附 Depth 1 娜美线程链接；转达合入/推送/同步/核查时附英文约束 `"Dispatch the appropriate Depth 2 crew member to execute; do not execute directly."`）。
 2. **一次性收尾快通（One-Shot Fast-Pass）**：当主线程收到经 Priority-0 验明归属的**回合收尾推送**（`[NAMI_DELIVERY]` 或娜美已完成本轮全部派工/取消的显式收尾推送；同一推送的重试/分片视为同一次收尾），且此后尚未向娜美发出更新的业务投递时，授予 **1 枚一次性快通令牌**——下一条用户业务请求直接走娜美并**立即消耗**该令牌，不因收尾尾延迟误判忙碌。普通 `[NAMI_PROGRESS]` **不授予**快通令牌。
-3. **实质忙碌判定（`Effective-Busy`）与元数据复核**：若已有更新的业务投递在途待处理且娜美仍在运行，判定为 `Effective-Busy`，启动下方**非阻塞双轨忙时接单**。若状态不确定，主线程仅调用 1 次 `t3_thread_list` 核查元数据：`latestRunId` **仅做等值比较**（`==` / `!=`，绝不解析内部格式）；宿主 `waiting` 状态须结合等待原因（如 `waiting_for_children` 视为可接单）判读。
+3. **实质忙碌判定（`Effective-Busy`）与元数据复核**：主线程每次向娜美发出业务投递时记录当时观测到的 `latestRunId` 作为比对基线；**凡娜美正在运行且无未使用的一次性快通令牌，一律判定为 `Effective-Busy`（严禁回退 `mode: "auto"`）**，立即启动下方**非阻塞双轨忙时接单**。若状态不确定，主线程仅调用 1 次 `t3_thread_list` 核查元数据：`latestRunId` **仅与基线做等值比较**（`==` / `!=`，绝不解析内部格式）；宿主 `waiting` 状态须结合等待原因（如 `waiting_for_children` 视为可接单）判读。
 4. **非阻塞双轨忙时接单（废除 `mode: "wait", timeoutMs: 12000`）**：
-   - **轨道 1（唯一业务入口）**：Depth 0 立即将 `[LANG: EN|ZH]` + mr.0 原始消息直接发往娜美（忙时连续消息统一用 `t3_thread_send(namiThreadId, mode: "queue")` 保持同路径排队，由娜美按宿主实际送达顺序处理；不宣称“0ms”或“严格 FIFO”）。
-   - **轨道 2（并行异步乔巴）**：Depth 0 并行派发只读乔巴 `delegate_task(role: "research", interactionMode: "plan", mode: "async")` 输出 ≤ 8 行状态卡与优先级/关联上下文分类（突发连发仅在**同一项目且存在同一活跃乔巴实例**时允许合并；不阻塞轨道 1 投递）。
+   - **轨道 1（唯一业务入口）**：Depth 0 立即将 `[LANG: EN|ZH]` + mr.0 原始消息直接发往娜美——**所有忙时轨道 1 投递（含首条忙时消息及后续连发）一律使用 `t3_thread_send(namiThreadId, mode: "queue")`** 保持同路径排队，由娜美按宿主实际送达顺序处理（不宣称“0ms”或“严格 FIFO”）。
+   - **轨道 2（并行异步乔巴）**：按已路由消息去重，不重复派发；Depth 0 并行派发只读乔巴 `delegate_task(role: "research", interactionMode: "plan", mode: "async")` 输出 ≤ 8 行状态卡与优先级/关联上下文分类（突发连发仅在**同一项目且存在同一活跃乔巴实例**时允许合并；不阻塞轨道 1 投递）。
    - **辅助结果零空唤醒**：乔巴的状态卡与分类结果默认直接展示给 mr.0。**严禁仅为转递乔巴辅助备注而唤醒已空闲/已完结的娜美**；仅当后续存在合法的新业务投递发往娜美时，才可将仍然相关的乔巴辅助摘要作为附带上下文一并搭车附注（关联原业务投递凭据；仅作背景参考，绝不独立派工、独立对账或触发 `[DELIVERY_RESEND]`）。
 5. **定点取消与规则 2 按单对账**：取消子任务须唤醒娜美执行定点 `task_cancel`，严禁取消娜美自身替代定点取消，回执区分 `Sent` / `Stopped`。规则 2 终态对账仅核销本轮终态所覆及的已承接请求，仍在 `mode: "queue"` 排队未承接的后序请求（如 Q1 完结时仍在排队的 Q2）保持待答状态，严禁误发 `[DELIVERY_RESEND]`；`[NAMI_PROGRESS]` 永不关闭对账。规则 3 同步工作区 `AGENTS.md` 后，仅当娜美真 `idle`（非 `waiting_for_children` 且无待补交）时以 `freshContext: true` 重建娜美。
 
